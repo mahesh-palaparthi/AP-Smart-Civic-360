@@ -1,0 +1,20 @@
+$kind: http-request
+name: 03 Auth Me
+order: 3000
+method: GET
+url: '{{baseUrl}}/auth/me'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{citizenToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Returns authenticated citizen profile", function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.role).to.eql("citizen");
+        pm.expect(body.active).to.eql(true);
+      });

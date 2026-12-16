@@ -1,0 +1,12 @@
+$kind: http-request
+name: 02 Unauthenticated Guard
+order: 2000
+method: GET
+url: '{{baseUrl}}/complaints'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Protected endpoint rejects unauthenticated caller with 401", function () {
+        pm.response.to.have.status(401);
+      });

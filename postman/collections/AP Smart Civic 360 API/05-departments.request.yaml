@@ -1,0 +1,18 @@
+$kind: http-request
+name: 05 List Departments
+order: 5000
+method: GET
+url: '{{baseUrl}}/departments'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{citizenToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Returns seeded civic departments", function () {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().length).to.be.at.least(6);
+      });

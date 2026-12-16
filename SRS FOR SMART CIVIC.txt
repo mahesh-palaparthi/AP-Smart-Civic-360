@@ -1,0 +1,971 @@
+# AP Smart Civic 360
+## Software Requirements Specification (SRS)
+
+**Product:** AP Smart Civic 360 – Citizen Complaint Management Platform  
+**Tagline:** Your Voice, Our Responsibility  
+**Version:** 1.0  
+**Status:** Initial SRS based on the approved PRD  
+**Platform:** Responsive web application
+
+---
+
+# 1. Introduction
+
+## 1.1 Purpose
+
+This Software Requirements Specification defines the functional and non-functional requirements for AP Smart Civic 360.
+
+It describes what the system must do, how its three user portals interact, the complaint workflow, data requirements, AI-assisted functions, access controls, and expected system behaviour.
+
+This document is intended for:
+- Frontend developers.
+- Backend developers.
+- Database designers.
+- AI/ML developers.
+- UI/UX designers.
+- Testers and project evaluators.
+
+## 1.2 Scope
+
+AP Smart Civic 360 is a web-based complaint-management system for civic issues in Andhra Pradesh.
+
+The application provides:
+1. Citizen Portal.
+2. Officer Portal.
+3. Administrator Portal.
+4. Shared complaint-management backend.
+5. AI-assisted complaint analysis.
+6. Complaint tracking and resolution verification.
+7. District-level monitoring and analytics.
+
+## 1.3 Definitions
+
+| Term | Meaning |
+|---|---|
+| Citizen | User who submits a civic complaint |
+| Officer | Authorized user who works on assigned complaints |
+| Administrator | User who manages assignments, priorities, audits, and system data |
+| Complaint ID | Unique identifier for a complaint |
+| SLA | Configurable target time for handling a complaint |
+| AI recommendation | System-generated suggestion that requires human review where specified |
+| Resolution Submitted | Officer has submitted a proposed resolution and evidence |
+| Citizen feedback | Citizen's response after reviewing the proposed resolution |
+| Administrator audit | Administrative review of the resolution evidence and complaint history |
+
+## 1.4 Product boundaries
+
+The system manages complaint submission, routing recommendations, assignments, status updates, evidence, feedback, audits, and reporting.
+
+The initial version does not assume direct integration with official government databases, departmental systems, or government identity services.
+
+---
+
+# 2. Overall system description
+
+## 2.1 Product architecture
+
+The application consists of three frontend portals connected to a common backend.
+
+**High-level architecture**
+
+```text
+                  AP SMART CIVIC 360
+                          |
+             Welcome Page / Language
+                          |
+          +---------------+---------------+
+          |               |               |
+      Citizen Portal  Officer Portal  Admin Portal
+          |               |               |
+          +---------------+---------------+
+                          |
+                     Backend API
+                          |
+        +-----------------+------------------+
+        |                 |                  |
+   Authentication   Complaint Service   AI Service
+        |                 |                  |
+        +-----------------+------------------+
+                          |
+                     Database
+                          |
+              Reports / Notifications
+```
+
+This is a logical architecture. The final deployment architecture may differ.
+
+## 2.2 User classes
+
+### Citizen
+Can register, log in, submit complaints, view their own complaints, track progress, review resolution evidence, provide feedback, and request reopening.
+
+### Officer
+Can log in, view authorized assigned complaints, update progress, upload evidence, submit resolution details, and request reassignment or forwarding.
+
+### Administrator
+Can manage complaint assignments, approve priorities, confirm department recommendations, audit resolutions, manage users and departments, and view reports.
+
+## 2.3 Operating environment
+
+- Modern desktop and mobile web browsers.
+- Responsive frontend.
+- Backend API service.
+- Relational database.
+- File storage for complaint photographs.
+- AI service or model integration for recommendations.
+
+The specific hosting provider and production infrastructure are not fixed by this SRS.
+
+## 2.4 Constraints
+
+- Role-based access must be enforced by the backend, not only by hiding frontend screens.
+- Complaint status changes must follow permitted workflow transitions.
+- AI recommendations must be distinguishable from human-approved decisions.
+- Citizens must not access another citizen's private complaint information.
+- Officers must not access complaints outside their authorized scope.
+- Uploaded files must be validated and stored securely.
+- Demonstration statistics must be identified as sample data.
+
+---
+
+# 3. Functional requirements
+
+Requirement IDs are included so each requirement can be traced during development and testing.
+
+## 3.1 Welcome page and language
+
+| ID | Requirement |
+|---|---|
+| FR-001 | The system shall display the AP Smart Civic 360 name, logo, and tagline. |
+| FR-002 | The system shall display Citizen, Officer, and Administrator entry options. |
+| FR-003 | The system shall allow users to select English or Telugu. |
+| FR-004 | The system shall navigate users to the correct login or registration page based on their selected role. |
+
+## 3.2 Authentication and authorization
+
+| ID | Requirement |
+|---|---|
+| FR-010 | Citizens shall be able to register using the supported mobile-number or email registration flow. |
+| FR-011 | Citizens shall be able to log in using their registered credentials. |
+| FR-012 | Officers shall log in using their officer credentials. |
+| FR-013 | Administrators shall log in using authorized administrator credentials. |
+| FR-014 | The system shall provide a password recovery process where configured. |
+| FR-015 | The backend shall verify the user's role before allowing access to protected functions. |
+| FR-016 | The system shall prevent citizens from accessing other citizens' private complaint records. |
+| FR-017 | The system shall restrict officers to complaints within their authorized assignment or access scope. |
+| FR-018 | The system shall allow administrators to access authorized management functions. |
+| FR-019 | The system shall provide logout functionality. |
+
+## 3.3 Citizen complaint submission
+
+| ID | Requirement |
+|---|---|
+| FR-020 | An authenticated citizen shall be able to create a complaint. |
+| FR-021 | The complaint form shall capture title, category, description, and location. |
+| FR-022 | The citizen shall be able to upload one or more before-resolution photographs. |
+| FR-023 | The system shall validate required complaint fields. |
+| FR-024 | The system shall generate a unique complaint ID after successful submission. |
+| FR-025 | The system shall store the complaint's submission date and time. |
+| FR-026 | The system shall initially assign an appropriate submitted or review status. |
+| FR-027 | The system shall initiate complaint analysis after successful submission. |
+| FR-028 | The system shall support Telugu and English text entry. |
+| FR-029 | Voice input or speech-to-text shall be supported if included in the implemented version. |
+
+## 3.4 AI complaint analysis
+
+| ID | Requirement |
+|---|---|
+| FR-030 | The system shall attempt to classify a complaint into a supported category. |
+| FR-031 | The system shall generate a department recommendation using complaint information and location. |
+| FR-032 | The system shall generate a suggested priority level. |
+| FR-033 | The system should provide an explanation or supporting indicators for recommendations where practical. |
+| FR-034 | The system shall store AI recommendations separately from administrator-approved values. |
+| FR-035 | The system shall allow an administrator to override the AI priority recommendation. |
+| FR-036 | The system shall allow an administrator to change the recommended department. |
+| FR-037 | The system shall not automatically finalize priority or department assignment without administrator approval. |
+| FR-038 | The system may identify potentially similar complaints for administrator review. |
+| FR-039 | The system shall not automatically merge potentially duplicate complaints. |
+
+## 3.5 Citizen dashboard and tracking
+
+| ID | Requirement |
+|---|---|
+| FR-040 | The citizen dashboard shall display total complaints submitted by the logged-in citizen. |
+| FR-041 | It shall display resolved, pending, and in-progress complaint counts. |
+| FR-042 | It shall provide access to the complaint-submission form. |
+| FR-043 | It shall display the citizen's complaint list. |
+| FR-044 | Each complaint-list entry shall display its ID, title, department, submission date, and status. |
+| FR-045 | The complaint details page shall display the progress timeline. |
+| FR-046 | The complaint details page shall display the expected duration or target date when configured. |
+| FR-047 | The complaint details page shall display before and after photographs when available. |
+| FR-048 | The system shall display “Resolution photo not uploaded yet” when no after photograph exists. |
+| FR-049 | The citizen shall be able to view officer remarks and resolution details when authorized for disclosure. |
+| FR-050 | The citizen shall be able to review a submitted resolution and provide feedback. |
+| FR-051 | The citizen shall be able to request reopening when the reported issue remains unresolved. |
+
+## 3.6 Officer dashboard and complaint management
+
+| ID | Requirement |
+|---|---|
+| FR-060 | The officer dashboard shall display complaint counts by status. |
+| FR-061 | The officer shall be able to view authorized assigned complaints. |
+| FR-062 | The complaint details page shall display complaint ID, category, location, priority, assignment date, and current status. |
+| FR-063 | The officer shall be able to update complaint progress. |
+| FR-064 | The officer shall be able to enter progress remarks. |
+| FR-065 | The officer shall be able to upload progress photographs. |
+| FR-066 | The officer shall be able to submit resolution remarks. |
+| FR-067 | The officer shall be able to upload an after-resolution photograph. |
+| FR-068 | The officer shall be able to submit a resolution for citizen feedback and administrator audit. |
+| FR-069 | The system shall record the identity and timestamp of the officer submitting a resolution. |
+| FR-070 | The officer shall be able to request reassignment or forwarding when the complaint is outside the officer's responsibility. |
+| FR-071 | The system shall preserve the previous assignment and forwarding history. |
+
+## 3.7 Administrator complaint management
+
+| ID | Requirement |
+|---|---|
+| FR-080 | The administrator dashboard shall display total, resolved, pending, in-progress, and rejected complaint counts. |
+| FR-081 | The administrator shall be able to view complaint details. |
+| FR-082 | The administrator shall be able to view AI priority and department recommendations. |
+| FR-083 | The administrator shall be able to approve or change the suggested priority. |
+| FR-084 | The system shall record the final approved priority and the administrator responsible. |
+| FR-085 | The administrator shall be able to confirm or change the recommended department. |
+| FR-086 | The administrator shall be able to assign an officer from the selected department. |
+| FR-087 | The administrator shall be able to change an assignment and record the reason. |
+| FR-088 | The administrator shall be able to view overdue or delayed complaints using configured targets. |
+| FR-089 | The administrator shall be able to review resolution evidence and citizen feedback. |
+| FR-090 | The administrator shall be able to record an audit decision. |
+| FR-091 | The administrator shall be able to close a complaint after the required verification checks are complete. |
+| FR-092 | The administrator shall be able to reopen or return a complaint for further action when appropriate. |
+| FR-093 | The administrator shall be able to reject a complaint with a recorded reason. |
+
+## 3.8 Resolution verification workflow
+
+The approved verification model is **citizen feedback plus administrator audit**.
+
+| ID | Requirement |
+|---|---|
+| FR-100 | An officer shall submit resolution details before the complaint enters the resolution-verification process. |
+| FR-101 | The system shall set the complaint to Resolution Submitted or the corresponding configured verification state. |
+| FR-102 | The system shall make the resolution available to the citizen for review. |
+| FR-103 | The citizen shall be able to submit satisfactory or unsatisfactory feedback. |
+| FR-104 | The citizen shall be able to provide optional comments with feedback. |
+| FR-105 | The citizen shall be able to request reopening if dissatisfied. |
+| FR-106 | The administrator shall be able to inspect the before and after photographs, remarks, status history, and citizen feedback. |
+| FR-107 | The administrator shall be able to record an audit outcome. |
+| FR-108 | The system shall permit closure only after the configured verification requirements have been satisfied. |
+| FR-109 | The system shall retain the feedback and audit records. |
+| FR-110 | The system shall not treat absence of citizen feedback as automatic satisfaction. |
+
+**Proposed audit outcomes**
+- Approved.
+- Further action required.
+- Returned for additional evidence.
+
+**Important:** The exact policy for closing a complaint when a citizen does not respond must be configured and approved before production use. The system should not silently interpret non-response as satisfaction.
+
+## 3.9 District map and analytics
+
+| ID | Requirement |
+|---|---|
+| FR-120 | The administrator portal shall display an Andhra Pradesh district-level map or district-selection view. |
+| FR-121 | Each supported district shall display complaint totals and status counts. |
+| FR-122 | The administrator shall be able to select a district to inspect its complaints. |
+| FR-123 | The system shall support filters for status and priority. |
+| FR-124 | The dashboard shall display complaint statistics by department. |
+| FR-125 | The dashboard shall display resolved versus pending statistics. |
+| FR-126 | The dashboard shall display resolution duration and delay statistics where data exists. |
+| FR-127 | The dashboard shall display priority-level statistics. |
+| FR-128 | Demonstration data shall be clearly labelled as sample data. |
+
+## 3.10 User and department management
+
+| ID | Requirement |
+|---|---|
+| FR-130 | The administrator shall be able to view citizen accounts. |
+| FR-131 | The administrator shall be able to create and manage officer accounts. |
+| FR-132 | The administrator shall be able to deactivate officer accounts. |
+| FR-133 | The administrator shall be able to manage department records. |
+| FR-134 | The administrator shall be able to associate officers with departments. |
+| FR-135 | The system should display officer workload and performance indicators. |
+
+## 3.11 Search, notifications, and audit history
+
+| ID | Requirement |
+|---|---|
+| FR-140 | Authorized users shall be able to search complaints by complaint ID. |
+| FR-141 | The system shall support relevant filters for status, category, district, department, priority, and date. |
+| FR-142 | The system should notify users about relevant complaint events. |
+| FR-143 | The system shall record important complaint actions in an audit history. |
+| FR-144 | Audit records shall include the actor, action, timestamp, and relevant changed values. |
+| FR-145 | The system shall retain previous status, priority, and assignment values when they change. |
+
+---
+
+# 4. Complaint workflow and business rules
+
+## 4.1 Standard complaint workflow
+
+```text
+Citizen submits complaint
+          |
+          v
+System generates complaint ID
+          |
+          v
+AI analyses complaint
+          |
+          +--> Category suggestion
+          +--> Department suggestion
+          +--> Priority suggestion
+          |
+          v
+Administrator reviews recommendations
+          |
+          +--> Approves or changes priority
+          +--> Confirms or changes department
+          |
+          v
+Administrator assigns officer
+          |
+          v
+Officer starts work
+          |
+          v
+Officer updates progress
+          |
+          v
+Officer submits resolution evidence
+          |
+          v
+Citizen reviews and provides feedback
+          |
+          v
+Administrator audits resolution
+          |
+       +--+------------------+
+       |                     |
+       v                     v
+Checks satisfied       Further action needed
+       |                     |
+       v                     v
+    Closed                Reopened
+```
+
+## 4.2 Business rules
+
+| Rule ID | Business rule |
+|---|---|
+| BR-001 | Every accepted complaint must have a unique complaint ID. |
+| BR-002 | A complaint must belong to the citizen who submitted it. |
+| BR-003 | AI priority is a recommendation, not the final priority. |
+| BR-004 | The administrator approves or changes the priority. |
+| BR-005 | AI department routing is a recommendation, not a final assignment. |
+| BR-006 | The administrator confirms the department and assigns an officer. |
+| BR-007 | Officers can update only complaints within their authorized scope. |
+| BR-008 | An officer's resolution submission does not itself close the complaint. |
+| BR-009 | Citizen feedback and administrator audit are required parts of the resolution-verification process. |
+| BR-010 | A citizen may request reopening when dissatisfied with the resolution. |
+| BR-011 | Rejection must include a reason. |
+| BR-012 | Status, priority, and assignment changes must be recorded. |
+| BR-013 | A complaint's previous records must not be silently overwritten. |
+| BR-014 | Configured target dates and SLA rules must not be represented as official government commitments unless formally confirmed. |
+
+## 4.3 Priority levels
+
+The application may support configurable levels such as:
+- Low.
+- Medium.
+- High.
+- Critical.
+
+These are proposed application labels, not a claim about official government priority classifications.
+
+The AI service recommends a level. The administrator's approved value is the value used in operational dashboards.
+
+## 4.4 SLA and escalation
+
+The system should support configurable target durations based on complaint category, priority, department, or jurisdiction.
+
+Until official targets are supplied:
+- Use demonstration values only.
+- Label them as sample targets.
+- Do not describe them as official response guarantees.
+
+The system may flag complaints that exceed configured targets. Escalation rules should be configurable and approved before production use.
+
+---
+
+# 5. Data requirements
+
+The following is a proposed logical data model. It can be implemented using a relational database.
+
+## 5.1 Main entities
+
+### Users
+| Field | Description |
+|---|---|
+| user_id | Unique user identifier |
+| full_name | User's name |
+| email | Email, where supplied |
+| mobile_number | Mobile number, where supplied |
+| password_hash | Secure password hash |
+| role | Citizen, Officer, or Administrator |
+| preferred_language | English or Telugu |
+| account_status | Active or inactive |
+| created_at | Account creation timestamp |
+
+### Departments
+| Field | Description |
+|---|---|
+| department_id | Unique department identifier |
+| department_name | Department name |
+| description | Department description |
+| status | Active or inactive |
+
+### Districts / Jurisdictions
+| Field | Description |
+|---|---|
+| district_id | Unique district identifier |
+| district_name | District name |
+| region_details | Optional jurisdiction information |
+| status | Active or inactive |
+
+### Complaints
+| Field | Description |
+|---|---|
+| complaint_id | Unique complaint identifier |
+| citizen_id | Submitting citizen |
+| title | Complaint title |
+| description | Complaint description |
+| category | Complaint category |
+| location | Complaint location |
+| district_id | Related district |
+| status | Current complaint status |
+| ai_category | AI category suggestion |
+| ai_priority | AI priority suggestion |
+| approved_priority | Administrator-approved priority |
+| recommended_department_id | AI-recommended department |
+| assigned_department_id | Administrator-confirmed department |
+| assigned_officer_id | Assigned officer |
+| submitted_at | Submission timestamp |
+| target_date | Configured target date, if available |
+| resolved_submitted_at | Officer resolution submission time |
+| closed_at | Final closure timestamp |
+
+### Complaint Attachments
+| Field | Description |
+|---|---|
+| attachment_id | Unique attachment identifier |
+| complaint_id | Related complaint |
+| uploaded_by | User who uploaded the file |
+| file_location | Secure file-storage reference |
+| attachment_type | Before, progress, or after |
+| uploaded_at | Upload timestamp |
+| description | Optional file description |
+
+### Complaint History
+| Field | Description |
+|---|---|
+| history_id | Unique history record |
+| complaint_id | Related complaint |
+| old_status | Previous status |
+| new_status | New status |
+| changed_by | User responsible |
+| remarks | Change explanation |
+| changed_at | Timestamp |
+
+### Citizen Feedback
+| Field | Description |
+|---|---|
+| feedback_id | Unique feedback identifier |
+| complaint_id | Related complaint |
+| citizen_id | Feedback provider |
+| feedback_status | Satisfactory or unsatisfactory |
+| comments | Optional comments |
+| reopen_requested | Whether reopening was requested |
+| submitted_at | Feedback timestamp |
+
+### Resolution Audit
+| Field | Description |
+|---|---|
+| audit_id | Unique audit identifier |
+| complaint_id | Related complaint |
+| administrator_id | Administrator performing audit |
+| audit_outcome | Approved, further action required, or additional evidence requested |
+| remarks | Audit remarks |
+| audited_at | Audit timestamp |
+
+### Notifications
+| Field | Description |
+|---|---|
+| notification_id | Unique notification identifier |
+| user_id | Recipient |
+| complaint_id | Related complaint, if applicable |
+| message | Notification content |
+| read_status | Read or unread |
+| created_at | Timestamp |
+
+### AI Recommendation Records
+| Field | Description |
+|---|---|
+| recommendation_id | Unique recommendation identifier |
+| complaint_id | Related complaint |
+| recommendation_type | Category, priority, or department |
+| recommended_value | Suggested value |
+| explanation | Explanation where available |
+| model_version | AI model or rules version |
+| created_at | Recommendation timestamp |
+| reviewed_by | Administrator, if reviewed |
+| final_value | Approved or overridden value |
+
+The exact database types, indexes, and relationships should be finalized during database design.
+
+---
+
+# 6. External interface requirements
+
+## 6.1 User interface
+
+### Citizen screens
+1. Welcome page.
+2. Citizen registration.
+3. Citizen login.
+4. Forgot password.
+5. Citizen dashboard.
+6. Submit complaint.
+7. My complaints.
+8. Complaint details and tracking.
+9. Resolution review and feedback.
+10. Profile and language settings.
+
+### Officer screens
+1. Officer login.
+2. Officer dashboard.
+3. Assigned complaints.
+4. Complaint details.
+5. Update progress.
+6. Submit resolution.
+7. Resolution history.
+
+### Administrator screens
+1. Administrator login.
+2. Administrator dashboard.
+3. Complaint review.
+4. AI recommendation review.
+5. Department confirmation and officer assignment.
+6. Priority management.
+7. Resolution audit.
+8. District map.
+9. Reports and analytics.
+10. User management.
+11. Department management.
+
+## 6.2 API interface
+
+The frontend shall communicate with the backend through authenticated API endpoints.
+
+Proposed endpoint groups:
+
+| Endpoint group | Purpose |
+|---|---|
+| `/auth` | Registration, login, logout, password recovery |
+| `/citizens` | Citizen profile and citizen-specific data |
+| `/officers` | Officer information and assignments |
+| `/admins` | Administrative functions |
+| `/complaints` | Complaint creation, listing, details, and updates |
+| `/complaints/{id}/attachments` | Complaint evidence uploads |
+| `/complaints/{id}/feedback` | Citizen feedback |
+| `/complaints/{id}/audit` | Administrator resolution audit |
+| `/complaints/{id}/history` | Complaint timeline |
+| `/ai/analyze` | Complaint analysis and recommendations |
+| `/departments` | Department records |
+| `/districts` | District and jurisdiction data |
+| `/reports` | Analytics and dashboard statistics |
+| `/notifications` | Notification retrieval and read status |
+
+These are proposed endpoint names and should be adapted to the selected backend framework.
+
+## 6.3 File interface
+
+The system shall support image uploads for complaint evidence.
+
+It should:
+- Validate file type and size.
+- Generate safe stored filenames.
+- Restrict file access based on user permissions.
+- Associate each file with a complaint and uploader.
+- Record upload timestamps.
+- Avoid exposing private file-storage paths directly.
+
+---
+
+# 7. Non-functional requirements
+
+## 7.1 Security
+
+| ID | Requirement |
+|---|---|
+| NFR-001 | Passwords shall be stored using a secure password-hashing method. |
+| NFR-002 | Protected API operations shall require authentication. |
+| NFR-003 | Backend authorization shall enforce user roles and complaint ownership or assignment. |
+| NFR-004 | Input shall be validated on both frontend and backend. |
+| NFR-005 | Uploaded files shall be validated before storage. |
+| NFR-006 | Sensitive information shall not be exposed to unauthorized users. |
+| NFR-007 | Production deployment should use HTTPS. |
+
+## 7.2 Performance
+
+- Common dashboard and complaint-list requests should respond promptly under the expected hackathon demonstration load.
+- Large images should be handled without blocking normal page navigation.
+- Search and filtering should remain usable as the complaint dataset grows.
+- Performance targets should be measured and finalized for the intended deployment environment.
+
+## 7.3 Usability and accessibility
+
+- The application shall use clear navigation and readable text.
+- Forms shall display understandable validation messages.
+- Status labels shall use both text and visual indicators.
+- The application shall support desktop, tablet, and mobile layouts.
+- English and Telugu interface content shall be supported.
+
+## 7.4 Reliability and data integrity
+
+- Successful complaint submission shall persist the complaint record.
+- Complaint status changes shall be recorded.
+- Assignment, priority, feedback, and audit history shall be retained.
+- Failed uploads or API requests shall display an appropriate error.
+- The system should support regular database backups in a production deployment.
+
+## 7.5 Maintainability
+
+- Frontend, backend, database, and AI logic should be separated into maintainable modules.
+- API contracts should be documented.
+- Configuration values such as priority labels and target durations should not be hardcoded throughout the application.
+- Errors should be logged without unnecessarily exposing personal information.
+
+---
+
+# 8. Validation and error handling
+
+The system shall handle at least the following cases:
+
+| Scenario | Expected behaviour |
+|---|---|
+| Missing complaint title | Display a validation message |
+| Missing description | Display a validation message |
+| Missing required location | Request the required location information |
+| Unsupported image format | Reject upload and explain accepted formats |
+| Unauthorized complaint access | Deny access |
+| Invalid login | Display a generic login error |
+| Officer updates an unassigned complaint | Reject the operation unless explicitly authorized |
+| AI recommendation unavailable | Allow the complaint to continue through an administrator review path |
+| Department recommendation uncertain | Ask administrator to select the department |
+| Citizen dissatisfied with resolution | Record feedback and reopening request |
+| Administrator audit requests more work | Return complaint for further action |
+| Duplicate complaint suspected | Show a possible-duplicate warning for review; do not auto-merge |
+
+---
+
+# 9. Acceptance criteria
+
+The following tests define the minimum expected behaviour for the MVP.
+
+### AC-001: Citizen complaint submission
+**Given** a registered citizen is logged in,  
+**When** the citizen submits a valid complaint with required information,  
+**Then** the system creates a complaint record and displays a unique complaint ID.
+
+### AC-002: Before photograph
+**Given** a citizen is submitting a complaint,  
+**When** the citizen uploads a valid photograph,  
+**Then** the photograph is stored and associated with that complaint.
+
+### AC-003: AI recommendations
+**Given** a complaint has been submitted,  
+**When** the AI analysis succeeds,  
+**Then** the system displays the category, priority, and department recommendations as suggestions.
+
+### AC-004: Administrator priority approval
+**Given** an AI priority recommendation exists,  
+**When** the administrator approves or changes it,  
+**Then** the final approved priority is stored along with the administrator decision.
+
+### AC-005: Department confirmation
+**Given** a department recommendation exists,  
+**When** the administrator confirms or changes the department and assigns an officer,  
+**Then** the complaint is associated with the selected department and officer.
+
+### AC-006: Officer progress update
+**Given** an officer has an assigned complaint,  
+**When** the officer updates its progress,  
+**Then** the new status and remarks appear in the complaint history.
+
+### AC-007: Resolution submission
+**Given** an officer has completed the reported work,  
+**When** the officer submits resolution remarks and an after photograph,  
+**Then** the complaint enters the resolution-verification process and is not automatically closed.
+
+### AC-008: Citizen feedback
+**Given** a resolution has been submitted,  
+**When** the citizen reviews it and provides feedback,  
+**Then** the feedback is stored against the complaint.
+
+### AC-009: Reopening
+**Given** a citizen is dissatisfied with the submitted resolution,  
+**When** the citizen requests reopening,  
+**Then** the request is recorded and made available for administrative action.
+
+### AC-010: Administrator audit
+**Given** a resolution has been submitted,  
+**When** the administrator reviews the evidence and feedback,  
+**Then** the administrator can record an audit outcome.
+
+### AC-011: Closure
+**Given** the required citizen-feedback and administrator-audit checks are satisfied,  
+**When** the administrator completes the closure action,  
+**Then** the complaint status becomes Closed and the closure timestamp is recorded.
+
+### AC-012: Access control
+**Given** a citizen attempts to access another citizen's complaint,  
+**When** the request reaches the backend,  
+**Then** access is denied.
+
+### AC-013: District dashboard
+**Given** district complaint data exists,  
+**When** the administrator opens the district view,  
+**Then** district-level complaint counts and relevant filters are displayed.
+
+### AC-014: Audit history
+**Given** an authorized user changes a complaint status, priority, or assignment,  
+**When** the change succeeds,  
+**Then** the system records who made the change and when.
+
+---
+
+# 10. Proposed technology architecture
+
+The following is a proposed implementation approach, not a mandatory requirement.
+
+| Layer | Suggested technology | Responsibility |
+|---|---|---|
+| Frontend | React | Three role-based portals |
+| UI styling | CSS or a component library | Responsive dashboard interface |
+| Backend | Python with FastAPI | API and business logic |
+| Database | SQLite for prototype; PostgreSQL for a larger deployment | Persistent application data |
+| AI integration | Python-based model or AI API | Classification and recommendations |
+| File storage | Local storage for prototype; secure object storage for deployment | Complaint photographs |
+| Charts | React-compatible chart library | Dashboard analytics |
+| Map | District map or map component | District-level monitoring |
+
+The team may select equivalent technologies if they satisfy the requirements.
+
+## 10.1 Suggested backend modules
+
+- Authentication and authorization.
+- Citizen management.
+- Officer management.
+- Administrator management.
+- Complaint management.
+- Department and jurisdiction management.
+- AI recommendation service.
+- Evidence and attachment management.
+- Citizen feedback.
+- Resolution audit.
+- Notifications.
+- Reports and analytics.
+
+## 10.2 Suggested frontend structure
+
+```text
+src/
+  components/
+  pages/
+    welcome/
+    citizen/
+    officer/
+    admin/
+  services/
+  hooks/
+  context/
+  routes/
+  styles/
+  utils/
+```
+
+## 10.3 Suggested backend structure
+
+```text
+backend/
+  app/
+    main.py
+    routes/
+    models/
+    schemas/
+    services/
+      auth_service.py
+      complaint_service.py
+      ai_service.py
+      routing_service.py
+      priority_service.py
+      verification_service.py
+      notification_service.py
+    database/
+    middleware/
+    utils/
+  tests/
+```
+
+---
+
+# 11. AI implementation requirements
+
+## 11.1 Complaint classification
+The AI component should analyse the citizen's complaint text and suggest a supported category.
+
+## 11.2 Priority recommendation
+The AI component should suggest a priority using available complaint information and configured criteria.
+
+The administrator must approve or change the suggestion.
+
+## 11.3 Department recommendation
+The AI or routing component should recommend a department using:
+- Complaint category.
+- Complaint description.
+- District or location.
+- Configured department responsibilities.
+- Jurisdiction mappings, where available.
+
+The administrator must confirm the department.
+
+## 11.4 Fallback behaviour
+If the AI service fails, returns an uncertain result, or cannot understand the complaint:
+- Preserve the citizen's submitted complaint.
+- Display that a recommendation could not be generated.
+- Allow administrator review and manual selection.
+- Do not block complaint submission solely because AI is unavailable.
+
+## 11.5 AI transparency and records
+Where practical, store:
+- Recommendation type.
+- Suggested value.
+- Explanation.
+- Model or rules version.
+- Recommendation timestamp.
+- Administrator's final decision.
+
+---
+
+# 12. Testing strategy
+
+## 12.1 Unit testing
+Test individual functions such as:
+- Complaint ID generation.
+- Input validation.
+- Priority recommendation processing.
+- Department recommendation processing.
+- Status-transition validation.
+- Access-control checks.
+
+## 12.2 Integration testing
+Test:
+- Frontend-to-backend authentication.
+- Complaint submission and database storage.
+- Image upload and retrieval.
+- AI recommendation and administrator review.
+- Officer assignment and status updates.
+- Citizen feedback and administrator audit.
+
+## 12.3 End-to-end testing
+Test the full journey:
+
+Citizen submits complaint → AI recommendations generated → administrator approves priority and confirms department → officer assigned → officer updates progress → officer submits resolution → citizen gives feedback → administrator audits → complaint is closed or reopened.
+
+## 12.4 Security testing
+Test:
+- Unauthorized access to complaint records.
+- Incorrect role access.
+- Invalid file uploads.
+- Manipulated API requests.
+- Attempts to change unauthorized complaint statuses.
+
+## 12.5 Usability testing
+Check:
+- English and Telugu navigation.
+- Mobile responsiveness.
+- Complaint submission clarity.
+- Status and timeline readability.
+- Before-and-after image comparison.
+- Dashboard usability for each role.
+
+---
+
+# 13. Development priorities
+
+## Priority 0 — Required for MVP
+
+- Welcome page and role selection.
+- Citizen, officer, and administrator authentication.
+- Citizen complaint submission.
+- Unique complaint ID.
+- Complaint list and tracking.
+- Administrator priority approval.
+- Administrator department confirmation and officer assignment.
+- Officer status updates.
+- Before-and-after image uploads.
+- Citizen feedback and reopening request.
+- Administrator resolution audit.
+- Basic role-based dashboards.
+
+## Priority 1 — Important enhancements
+
+- AI category classification.
+- AI priority recommendation.
+- AI department recommendation.
+- District-level map.
+- Complaint analytics.
+- Notifications.
+- Search and filters.
+- Complaint history and audit log.
+
+## Priority 2 — Future improvements
+
+- Voice-to-text in Telugu.
+- Improved duplicate detection.
+- More advanced image analysis.
+- Advanced workload balancing.
+- Automated escalation based on approved policies.
+- Production integrations with relevant government systems.
+
+---
+
+# 14. Open decisions before production deployment
+
+These matters are not yet defined by the approved PRD and must be resolved before a real-world rollout:
+
+1. Official department and jurisdiction mapping for Andhra Pradesh.
+2. Official complaint categories and priority policy.
+3. Official SLA or target-resolution durations.
+4. Policy for citizen non-response after resolution submission.
+5. Exact administrator audit and closure authority.
+6. Notification channels and delivery providers.
+7. Production identity verification and account recovery.
+8. Data retention, privacy, and applicable legal requirements.
+9. Production hosting, backups, monitoring, and disaster recovery.
+10. Integration permissions and agreements with government departments.
+
+For the hackathon prototype, these can be represented with configurable rules and clearly labelled demonstration data.
+
+---
+
+# 15. Final SRS decision baseline
+
+The system must implement the following approved decisions:
+
+| Area | Required system behaviour |
+|---|---|
+| Resolution verification | Citizen feedback plus administrator audit |
+| Priority | AI recommendation followed by administrator approval |
+| Department routing | System recommendation followed by administrator confirmation and officer assignment |
+
+These are mandatory design constraints for the MVP. Any change to them should be reflected in an updated PRD and SRS before implementation.

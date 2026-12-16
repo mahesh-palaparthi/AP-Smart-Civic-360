@@ -1,0 +1,5 @@
+$kind: collection
+name: AP Smart Civic 360 API
+description: End-to-end API regression suite for AP Smart Civic 360 FastAPI backend
+auth:
+  type: noauth

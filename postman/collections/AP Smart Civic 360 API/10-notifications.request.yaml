@@ -1,0 +1,20 @@
+$kind: http-request
+name: 10 List Citizen Notifications
+order: 10000
+method: GET
+url: '{{baseUrl}}/notifications'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{citizenToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Returns citizen notifications array", function () {
+        pm.response.to.have.status(200);
+        const rows = pm.response.json();
+        pm.expect(rows).to.be.an("array");
+        pm.expect(rows.length).to.be.at.least(1);
+      });

@@ -1,0 +1,412 @@
+# AP Smart Civic 360
+## Product Requirements Document (PRD)
+
+**Tagline:** Your Voice, Our Responsibility  
+**Product type:** Web-based civic complaint management platform  
+**Target region:** Andhra Pradesh, India  
+**Document status:** Updated — key product decisions finalized
+
+---
+
+## 1. Product overview
+
+AP Smart Civic 360 is a web application designed to help citizens report civic issues, track complaint progress, and view resolution evidence. It connects citizens, government officers, and administrators through three connected portals.
+
+The platform aims to improve transparency, accountability, complaint tracking, and coordination between citizens and relevant departments.
+
+### Product vision
+
+To provide a transparent, accessible, and accountable digital platform through which citizens can report civic problems and monitor their resolution.
+
+### Main objectives
+
+- Make civic complaint submission simple and accessible.
+- Help route complaints to the appropriate department.
+- Enable officers to manage and update assigned complaints.
+- Give administrators visibility into complaints, delays, and performance.
+- Use AI to assist with complaint classification, priority recommendations, and department recommendations.
+- Provide citizens with evidence and progress updates throughout the complaint lifecycle.
+
+## 2. Target users
+
+| User | Main responsibilities |
+|---|---|
+| Citizen | Register, submit complaints, track progress, provide feedback |
+| Officer | View assigned complaints, update progress, upload evidence, mark work resolved |
+| Administrator | Manage users and departments, assign complaints, approve priorities, audit resolutions, monitor performance |
+
+## 3. Product structure
+
+The platform contains three connected portals:
+
+1. Citizen Portal
+2. Officer Portal
+3. Administrator Portal
+
+A common complaint-management system and shared database support all three portals.
+
+The welcome page provides:
+- Product logo and introduction.
+- Citizen, Officer, and Administrator role selection.
+- English and Telugu language selection.
+
+## 4. Functional requirements
+
+### 4.1 Citizen Portal
+
+**Registration and login**
+- Register using mobile number or email and password.
+- Log in securely.
+- Recover forgotten passwords.
+- Select English or Telugu.
+
+**Citizen dashboard**
+- Display total complaints.
+- Display resolved complaints.
+- Display pending complaints.
+- Display complaints in progress.
+- Provide a Submit New Complaint action.
+
+**Complaint submission**
+Citizens can submit:
+- Complaint title.
+- Category.
+- Description.
+- Location.
+- One or more photographs showing the issue before resolution.
+- Text or voice-based description where supported.
+- Preferred language: Telugu or English.
+
+The system generates a unique complaint ID after successful submission.
+
+**My Complaints**
+Display:
+- Complaint ID and title.
+- Department.
+- Submission date.
+- Current status.
+- Expected resolution duration or target date.
+- Elapsed time.
+- Before and after photographs, when available.
+
+**Complaint details and tracking**
+Display:
+- Complete complaint information.
+- Location and assigned department.
+- Officer details where appropriate.
+- Status and progress timeline.
+- Expected resolution duration or target date.
+- Before and after photographs.
+- Officer's resolution remarks.
+- Citizen feedback and reopening option where applicable.
+
+### 4.2 Officer Portal
+
+**Officer login**
+- Officer ID and password.
+- Secure authentication.
+
+**Officer dashboard**
+Display:
+- Assigned complaints.
+- New complaints.
+- Pending complaints.
+- Complaints in progress.
+- Resolved complaints.
+
+**Assigned complaint details**
+Display:
+- Complaint ID.
+- Title and category.
+- Location.
+- Priority.
+- Assignment date.
+- Expected resolution duration.
+- Current status.
+- Citizen's before photograph.
+
+**Complaint management**
+Officers can:
+- View assigned complaints.
+- Update complaint status.
+- Add progress remarks.
+- Upload progress photographs.
+- Upload after-resolution photographs.
+- Enter resolution details.
+- Mark work as resolved.
+- Request forwarding or reassignment when a complaint is outside their department's responsibility.
+
+An officer's resolution update does not automatically mean the complaint is finally closed. It enters the citizen-feedback and administrator-audit process.
+
+**Resolution verification**
+Officers can view:
+- Before and after photographs.
+- Resolution remarks.
+- Resolution submission date.
+- Current verification status.
+
+### 4.3 Administrator Portal
+
+**Administrator login**
+- Admin ID or email and password.
+- Secure authentication.
+
+**Administrator dashboard**
+Display:
+- Total complaints.
+- Resolved complaints.
+- Pending complaints.
+- In-progress complaints.
+- Rejected complaints.
+- Charts and summary statistics.
+- High-priority complaints.
+- Delayed complaints.
+
+**Complaint management**
+Administrators can:
+- View complaint details.
+- Review AI-generated priority recommendations.
+- Approve or change priority.
+- Review AI-generated department recommendations.
+- Confirm the department assignment.
+- Assign an officer.
+- Change assignments where necessary.
+- Monitor progress and delays.
+- Audit officer resolution submissions.
+- Review citizen feedback and reopening requests.
+
+**Andhra Pradesh district map**
+- Display districts or supported administrative regions.
+- Show complaint totals, resolved, pending, and in-progress counts.
+- Allow administrators to select a district and inspect its complaints and statistics.
+- Provide filters for all, resolved, pending, in-progress, and high-priority complaints.
+
+For the prototype, district statistics may use clearly labelled sample data.
+
+**Reports and analytics**
+Provide:
+- District-wise complaint statistics.
+- Department-wise statistics.
+- Resolved versus pending complaints.
+- Resolution duration.
+- Delayed complaints.
+- Priority-level statistics.
+- Officer performance indicators.
+
+**User and department management**
+Administrators can:
+- View citizen accounts.
+- Create and manage officer accounts.
+- Add or deactivate officers.
+- Manage departments.
+- Associate officers with departments.
+- Monitor officer workloads and performance.
+
+## 5. Finalized product decisions
+
+### 5.1 Resolution verification — citizen feedback plus administrator audit
+
+**Approved decision:** Citizen feedback + administrator audit.
+
+Workflow:
+1. Officer completes the work and submits a resolution update.
+2. Officer provides resolution remarks and an after-resolution photograph.
+3. Complaint status changes to **Resolution Submitted**.
+4. Citizen receives an opportunity to review the result and provide feedback.
+5. Administrator audits the resolution evidence and relevant complaint history.
+6. If the outcome is satisfactory and the required audit is complete, the complaint can be closed.
+7. If the citizen reports that the issue remains unresolved, the complaint can be reopened for further action.
+
+The administrator audit and citizen feedback are separate checks. A citizen's lack of response must not automatically be treated as confirmation that the issue is resolved. The precise handling of non-response should be configurable.
+
+### 5.2 Priority — AI recommendation plus administrator approval
+
+**Approved decision:** AI recommends priority; administrator makes the final decision.
+
+Workflow:
+1. System analyses complaint information.
+2. AI proposes a priority level and provides a reason.
+3. Administrator reviews the recommendation.
+4. Administrator approves or changes the priority.
+5. The approved priority is used for complaint management and monitoring.
+
+AI must not autonomously make the final priority decision.
+
+### 5.3 Department routing — automatic recommendation plus administrator assignment
+
+**Approved decision:** System recommends a department; administrator confirms the assignment.
+
+Workflow:
+1. System analyses complaint category, description, and location.
+2. System recommends a suitable department.
+3. Administrator reviews the recommendation.
+4. Administrator confirms or changes the department.
+5. Administrator assigns an officer from the selected department.
+
+Department recommendation must consider location and jurisdiction, not only complaint category.
+
+## 6. Common complaint lifecycle
+
+The complaint lifecycle uses these statuses:
+
+| Status | Meaning |
+|---|---|
+| Submitted | Citizen has submitted the complaint |
+| Under Review | Complaint is awaiting administrative review |
+| Assigned | Department and officer have been assigned |
+| In Progress | Officer has started work |
+| Resolution Submitted | Officer has submitted resolution details and evidence |
+| Awaiting Citizen Feedback | Citizen can review the submitted resolution |
+| Awaiting Administrator Audit | Resolution is awaiting administrative review |
+| Reopened | Further action is required |
+| Closed | Complaint has completed the required closure checks |
+| Rejected | Complaint has been rejected with a recorded reason |
+| Forwarded / Reassigned | Complaint has been routed to another department or officer |
+
+The system must preserve the complaint's status history.
+
+## 7. AI-assisted capabilities
+
+AI is intended to assist users and administrators, not replace administrative decisions.
+
+Potential capabilities:
+- Complaint category classification.
+- Department recommendation.
+- Priority recommendation.
+- Similar or potentially duplicate complaint detection.
+- Telugu and English text assistance.
+- Voice-to-text support where implemented.
+- Optional image assistance to help interpret submitted evidence.
+
+**AI safeguards**
+- Show recommendations and explanations where practical.
+- Allow administrators to override recommendations.
+- Do not automatically merge duplicate complaints.
+- Do not allow AI to approve complaint resolution.
+- Do not allow AI to make final priority or department-assignment decisions.
+- Keep a record of recommendations and final human decisions.
+
+## 8. Common features
+
+### Before-and-after photographs
+- Citizen uploads the before photograph when submitting a complaint.
+- Officer uploads the after photograph when submitting a resolution.
+- Display photographs side by side in all three portals.
+- If no resolution photograph exists, display: **Resolution photo not uploaded yet**.
+- Record upload timestamps and uploader identity.
+
+### Complaint ID
+Generate a unique complaint ID for each accepted complaint.
+
+Example: `APSC360-2026-000001`
+
+### Notifications
+The system should support notifications for important events, such as:
+- Complaint submission.
+- Department and officer assignment.
+- Status changes.
+- Resolution submission.
+- Citizen feedback requests.
+- Reopening.
+- Closure.
+- Rejection and rejection reason.
+
+Notification channels can be finalized during implementation.
+
+### Search and filters
+Provide search and filters for complaint ID, category, district, department, priority, date, and status as appropriate to each role.
+
+### Audit history
+Maintain records of important actions, including status changes, assignments, priority decisions, resolution submissions, feedback, and administrator audits.
+
+## 9. Non-functional requirements
+
+- Responsive design for desktop, tablet, and mobile.
+- English and Telugu user-interface support.
+- Secure authentication and role-based access.
+- Citizens should only access their own complaints.
+- Officers should access complaints assigned to them or otherwise explicitly authorized.
+- Administrators should have authorized management access.
+- Protect personal information and sensitive location details.
+- Provide accessible controls, readable text, and clear status indicators.
+- Maintain reliable complaint records and audit history.
+- Use clear error messages and input validation.
+
+## 10. Design requirements
+
+Visual direction:
+- Professional government-service dashboard.
+- White and light-grey backgrounds.
+- Navy-blue, teal, and green accents.
+- Clear typography and readable status indicators.
+- Consistent navigation and controls.
+- Sidebar navigation for dashboard portals.
+- Responsive layouts.
+
+Figma should contain separate frames for the welcome page and each portal's screens. Do not combine or remove the three portals or their requested core features.
+
+Use realistic Andhra Pradesh district names and clearly labelled demonstration statistics.
+
+## 11. Hackathon MVP scope
+
+The MVP should demonstrate one complete complaint journey:
+
+1. Citizen reports a pothole and uploads a before photograph.
+2. System creates a complaint ID.
+3. AI classifies the complaint and recommends a department and priority.
+4. Administrator reviews the recommendations, approves priority, confirms department, and assigns an officer.
+5. Officer updates progress and uploads resolution evidence.
+6. Citizen reviews the resolution and submits feedback.
+7. Administrator audits the resolution.
+8. Complaint is closed or reopened based on the outcome.
+
+Also demonstrate:
+- Role-based dashboards.
+- Complaint status tracking.
+- Before-and-after photo comparison.
+- A district map with clearly labelled sample data.
+- Basic complaint analytics.
+
+## 12. Out of scope for the initial MVP
+
+Unless explicitly added later:
+- Live integration with official Andhra Pradesh government systems.
+- Automatic assignment without administrator confirmation.
+- Autonomous AI priority decisions.
+- Autonomous AI approval of complaint resolution.
+- Official government SLA commitments.
+- Production-grade integrations with every department.
+- Statewide operational deployment.
+
+## 13. Success criteria
+
+The MVP should be considered successful when:
+- A citizen can register and submit a complaint.
+- The system generates a unique complaint ID.
+- AI produces a visible category, priority, and department recommendation.
+- An administrator can approve or override priority and confirm department assignment.
+- An officer can update progress and submit resolution evidence.
+- A citizen can provide feedback or request reopening.
+- An administrator can audit a resolution and close or reopen the complaint.
+- All three portals show consistent complaint information.
+- The district dashboard and analytics display correctly.
+
+## 14. Assumptions and items to confirm
+
+- Official department structures and jurisdiction mappings are not yet integrated.
+- Official resolution deadlines have not been supplied; SLA values must be configurable.
+- Sample district data is for demonstration only.
+- Notification channels and production identity verification are implementation decisions.
+- The exact rule for handling citizen non-response requires a product decision before production deployment.
+
+---
+
+**Final decision record**
+
+| Decision | Approved approach |
+|---|---|
+| Resolution verification | Citizen feedback + administrator audit |
+| Priority | AI recommendation + administrator approval |
+| Department routing | Automatic recommendation + administrator assignment |
+
+These decisions are part of the approved product direction and should be reflected in the SRS, prototype, and implementation.

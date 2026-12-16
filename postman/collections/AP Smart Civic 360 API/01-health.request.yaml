@@ -1,0 +1,13 @@
+$kind: http-request
+name: 01 Health Check
+order: 1000
+method: GET
+url: '{{baseUrl}}/health'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Health returns 200 OK", function () {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().status).to.eql("ok");
+      });

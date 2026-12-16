@@ -1,0 +1,18 @@
+$kind: http-request
+name: 08 Get Complaint Detail
+order: 8000
+method: GET
+url: '{{baseUrl}}/complaints/{{complaintId}}'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{citizenToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Owner can retrieve created complaint", function () {
+        pm.response.to.have.status(200);
+        pm.expect(pm.response.json().id).to.eql(pm.environment.get("complaintId"));
+      });

@@ -1,0 +1,17 @@
+$kind: http-request
+name: 09 Citizen Blocked From Admin Reports
+order: 9000
+method: GET
+url: '{{baseUrl}}/reports/summary'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{citizenToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("RBAC denies citizen access to admin summary reports", function () {
+        pm.response.to.have.status(403);
+      });

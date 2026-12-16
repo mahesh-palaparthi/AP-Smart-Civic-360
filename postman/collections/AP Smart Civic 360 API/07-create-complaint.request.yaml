@@ -1,0 +1,36 @@
+$kind: http-request
+name: 07 Create Complaint With Live AI
+order: 7000
+method: POST
+url: '{{baseUrl}}/complaints'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{citizenToken}}'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "title": "Postman live test pothole near school",
+      "description": "Large pothole near main gate causing traffic hazard.",
+      "category_id": "{{categoryId}}",
+      "district_id": "{{districtId}}",
+      "location": "MG Road, Vijayawada",
+      "language": "en"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Creates complaint with unique ID and AI recommendation", function () {
+        pm.response.to.have.status(200);
+        const body = pm.response.json();
+        pm.expect(body.public_id).to.match(/^APSC360-\d{4}-\d{6}$/);
+        pm.expect(body.status).to.eql("Submitted");
+        pm.expect(["completed", "fallback"]).to.include(body.ai_status);
+        pm.environment.set("complaintId", body.id);
+      });

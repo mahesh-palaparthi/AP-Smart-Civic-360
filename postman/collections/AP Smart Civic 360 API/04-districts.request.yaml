@@ -1,0 +1,20 @@
+$kind: http-request
+name: 04 List 26 AP Districts
+order: 4000
+method: GET
+url: '{{baseUrl}}/districts'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{citizenToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Returns all 26 Andhra Pradesh districts", function () {
+        pm.response.to.have.status(200);
+        const rows = pm.response.json();
+        pm.expect(rows.length).to.eql(26);
+        pm.environment.set("districtId", rows[0].id);
+      });

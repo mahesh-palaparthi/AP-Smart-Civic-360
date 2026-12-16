@@ -1,0 +1,20 @@
+$kind: http-request
+name: 06 List Bilingual Categories
+order: 6000
+method: GET
+url: '{{baseUrl}}/categories'
+auth:
+  type: bearer
+  credentials:
+    - key: token
+      value: '{{citizenToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Returns bilingual categories", function () {
+        pm.response.to.have.status(200);
+        const rows = pm.response.json();
+        pm.expect(rows.length).to.be.at.least(7);
+        pm.environment.set("categoryId", rows[0].id);
+      });
