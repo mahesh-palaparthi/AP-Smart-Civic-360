@@ -60,12 +60,18 @@ export function OfficerPortal() {
 
   const rowsToShow = tab === "history" ? resolutionHistory : activeQueue;
 
+  function handleTabChange(nextTab) {
+    setTab(nextTab);
+    setNotice("");
+    setErr("");
+  }
+
   return (
     <Layout
       portalLabel={t(lang, "officerPortal").toUpperCase()}
       navItems={navItems}
       activeTab={tab === "detail" ? "assigned" : tab}
-      onTabChange={setTab}
+      onTabChange={handleTabChange}
     >
       {notice && <div className="alert alert-success">{notice}</div>}
       {err && <div className="alert alert-error">{err}</div>}
@@ -160,7 +166,7 @@ export function OfficerPortal() {
           <button
             className="btn btn-outline"
             style={{ borderColor: "transparent", color: "var(--emerald)", paddingLeft: 0, marginBottom: 8 }}
-            onClick={() => setTab("assigned")}
+            onClick={() => handleTabChange("assigned")}
           >
             ← {t(lang, "back")}
           </button>

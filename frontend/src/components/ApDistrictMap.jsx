@@ -40,13 +40,13 @@ export function ApDistrictMap({ districts, complaints }) {
             <span className="badge badge-sample" style={{ marginTop: 4 }}>Clearly Labelled Sample & Live Data</span>
           </div>
           <div style={{ display: "flex", gap: 6 }}>
-            <select className="select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <select id="map-status-filter" name="mapStatusFilter" aria-label="Filter map by status" className="select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
               <option value="all">All Statuses</option>
               <option value="pending">Pending</option>
               <option value="in_progress">In Progress</option>
               <option value="resolved">Closed / Resolved</option>
             </select>
-            <select className="select" value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
+            <select id="map-priority-filter" name="mapPriorityFilter" aria-label="Filter map by priority" className="select" value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
               <option value="all">All Priorities</option>
               <option value="Critical">Critical</option>
               <option value="High">High</option>

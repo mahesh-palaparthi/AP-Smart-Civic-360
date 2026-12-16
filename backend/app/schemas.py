@@ -1,9 +1,13 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.models import AuditStatus, ComplaintStatus, Role
+
+
+def _strip_required(value: str) -> str:
+    return value.strip()
 
 
 class ComplaintCreate(BaseModel):
@@ -13,6 +17,11 @@ class ComplaintCreate(BaseModel):
     district_id: UUID | None = None
     location: str = Field(min_length=3, max_length=500)
     language: str = Field(default="en", pattern="^(en|te)$")
+
+    @field_validator("title", "description", "location", mode="before")
+    @classmethod
+    def strip_text(cls, v):
+        return v.strip() if isinstance(v, str) else v
 
 
 class ComplaintHistoryItem(BaseModel):
@@ -80,6 +89,11 @@ class OfficerStatusUpdate(BaseModel):
 
 class ResolutionSubmit(BaseModel):
     remarks: str = Field(min_length=10, max_length=3000)
+
+    @field_validator("remarks", mode="before")
+    @classmethod
+    def strip_remarks(cls, v):
+        return v.strip() if isinstance(v, str) else v
 
 
 class CitizenFeedback(BaseModel):

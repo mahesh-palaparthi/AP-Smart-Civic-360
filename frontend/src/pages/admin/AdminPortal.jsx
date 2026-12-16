@@ -192,12 +192,18 @@ export function AdminPortal() {
     { id: "users", label: t(lang, "usersAndDepts") },
   ];
 
+  function handleTabChange(nextTab) {
+    setTab(nextTab);
+    setNotice("");
+    setErr("");
+  }
+
   return (
     <Layout
       portalLabel={t(lang, "adminPortal").toUpperCase()}
       navItems={navItems}
       activeTab={tab === "detail" ? "review" : tab}
-      onTabChange={setTab}
+      onTabChange={handleTabChange}
     >
       {notice && <div className="alert alert-success">{notice}</div>}
       {err && <div className="alert alert-error">{err}</div>}
@@ -359,7 +365,7 @@ export function AdminPortal() {
           <button className="btn btn-outline" style={{ marginBottom: 12 }} onClick={() => setTab("review")}>
             ← {t(lang, "back")}
           </button>
-          <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 8 }}>
             <div>
               <div style={{ fontSize: "0.84rem", fontWeight: 700, color: "var(--emerald)" }}>{selected.public_id}</div>
               <h2 style={{ margin: "2px 0 6px" }}>{selected.title}</h2>

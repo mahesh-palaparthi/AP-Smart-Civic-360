@@ -81,13 +81,16 @@ async def bootstrap_citizen_profile(
     token = authorization.removeprefix("Bearer ").strip()
     try:
         claims = await _decode_supabase_token(token)
-    except (JWTError, httpx.HTTPError):
+    except (JWTError, httpx.HTTPError, ValueError):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired authentication token")
 
     auth_user_id = claims.get("sub")
     if not auth_user_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication token")
-    user_uuid = UUID(auth_user_id)
+    try:
+        user_uuid = UUID(str(auth_user_id))
+    except ValueError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid authentication token")
 
     existing = (
         await db.execute(select(UserProfile).where(UserProfile.auth_user_id == user_uuid))
@@ -98,7 +101,7 @@ async def bootstrap_citizen_profile(
     profile = UserProfile(
         auth_user_id=user_uuid,
         full_name=payload.full_name,
-        email=payload.email or claims.get("email"),
+        email=claims.get("email") or payload.email,
         mobile_number=payload.mobile_number,
         role=Role.citizen,
         preferred_language=payload.preferred_language,

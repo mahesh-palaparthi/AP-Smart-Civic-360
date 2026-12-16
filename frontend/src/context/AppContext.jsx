@@ -18,30 +18,33 @@ const DEFAULT_SLA_RULES = [
   { id: "sla-low", priority: "Low", target_hours: 168, is_sample: true, active: true },
 ];
 
-function runDemoAi(title, description, departments, categories) {
+function runDemoAi(title, description, departments, categories, categoryId = null) {
   const txt = `${title} ${description}`.toLowerCase();
-  let cat = "General Civic Issue";
-  let deptId = "dept-gen";
-  if (/pothole|road|culvert|రోడ్డు|గుంత/.test(txt)) {
-    cat = "Roads & Potholes";
-    deptId = "dept-roads";
-  } else if (/water|pipe|leak|నీరు|పైపు/.test(txt)) {
-    cat = "Water Supply";
-    deptId = "dept-water";
-  } else if (/drain|sewer|కాలువ/.test(txt)) {
-    cat = "Drainage & Sewerage";
-    deptId = "dept-drain";
-  } else if (/garbage|waste|చెత్త/.test(txt)) {
-    cat = "Sanitation & Waste";
-    deptId = "dept-drain";
-  } else if (/light|power|wire|విద్యుత్|లైట్/.test(txt)) {
-    cat = "Streetlights & Power";
-    deptId = "dept-light";
+  const explicitCat = categoryId ? categories.find((c) => c.id === categoryId) : null;
+  let cat = explicitCat?.name || "General Civic Issue";
+  let deptId = explicitCat?.department_id || "dept-gen";
+  if (!explicitCat) {
+    if (/streetlight|street light|lamp|pole|power|wire|electric|విద్యుత్|లైట్/.test(txt)) {
+      cat = "Streetlights & Power";
+      deptId = "dept-light";
+    } else if (/water|pipe|leak|tap|borewell|నీరు|పైపు/.test(txt)) {
+      cat = "Water Supply";
+      deptId = "dept-water";
+    } else if (/drain|sewer|కాలువ/.test(txt)) {
+      cat = "Drainage & Sewerage";
+      deptId = "dept-drain";
+    } else if (/garbage|waste|చెత్త/.test(txt)) {
+      cat = "Sanitation & Waste";
+      deptId = "dept-drain";
+    } else if (/pothole|road|culvert|రోడ్డు|గుంత/.test(txt)) {
+      cat = "Roads & Potholes";
+      deptId = "dept-roads";
+    }
   }
   let prio = "Medium";
   if (/accident|hospital|school|live wire|ప్రమాదం/.test(txt)) prio = "Critical";
   else if (/urgent|severe|overflow|broken|అత్యవసరం/.test(txt)) prio = "High";
-  const matchedCat = categories.find((c) => c.name === cat);
+  const matchedCat = explicitCat || categories.find((c) => c.name === cat);
   return {
     ai_category: matchedCat?.name || cat,
     ai_priority: prio,
@@ -217,7 +220,7 @@ export function AppProvider({ children }) {
       return created;
     }
 
-    const ai = runDemoAi(payload.title, payload.description, departments, categories);
+    const ai = runDemoAi(payload.title, payload.description, departments, categories, payload.category_id);
     const num = String(complaints.length + 1).padStart(6, "0");
     const attachments = await Promise.all(
       beforeFiles.map(
@@ -288,7 +291,7 @@ export function AppProvider({ children }) {
     }
     _updateDemoComplaint(id, (c) => ({
       ...c,
-      ...runDemoAi(c.title, c.description, departments, categories),
+      ...runDemoAi(c.title, c.description, departments, categories, c.category_id),
       updated_at: new Date().toISOString(),
     }));
   }

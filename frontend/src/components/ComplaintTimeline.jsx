@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../context/AppContext";
 import { api } from "../services/api";
+import { t } from "../utils/i18n";
+
+function formatActionLabel(action) {
+  if (!action) return "";
+  return action
+    .split("_")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
 
 export function ComplaintTimeline({ complaint }) {
-  const { mode, token } = useApp();
+  const { lang, mode, token } = useApp();
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
@@ -17,7 +26,7 @@ export function ComplaintTimeline({ complaint }) {
 
   return (
     <div style={{ marginTop: 14 }}>
-      <h4 style={{ margin: "0 0 10px", color: "var(--navy)" }}>Status & Audit Timeline</h4>
+      <h4 style={{ margin: "0 0 10px", color: "var(--navy)" }}>{t(lang, "statusTimeline")}</h4>
       {history.length === 0 ? (
         <p style={{ fontSize: "0.86rem", color: "var(--text-muted)" }}>No history entries recorded.</p>
       ) : (
@@ -26,7 +35,7 @@ export function ComplaintTimeline({ complaint }) {
             <div key={h.id} style={{ marginBottom: 12 }}>
               <div style={{ fontWeight: 600, fontSize: "0.88rem", color: "var(--navy)" }}>
                 {h.from_status ? `${h.from_status} → ${h.to_status}` : h.to_status}{" "}
-                <span style={{ fontWeight: 400, color: "var(--text-muted)" }}>({h.action})</span>
+                <span style={{ fontWeight: 400, color: "var(--text-muted)" }}>· {formatActionLabel(h.action)}</span>
               </div>
               {h.details && <div style={{ fontSize: "0.84rem", marginTop: 2 }}>{h.details}</div>}
               <div style={{ fontSize: "0.75rem", color: "var(--text-muted)" }}>

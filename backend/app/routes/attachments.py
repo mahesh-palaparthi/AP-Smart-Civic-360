@@ -25,6 +25,17 @@ _MAX_BYTES = 5 * 1024 * 1024  # 5 MB
 _ALLOWED_KINDS = {"before", "progress", "after"}
 
 
+def _matches_image_signature(content: bytes, content_type: str) -> bool:
+    """Verify file magic bytes match declared image MIME type to reject spoofed uploads."""
+    if content_type == "image/jpeg":
+        return len(content) >= 3 and content[:3] == b"\xff\xd8\xff"
+    if content_type == "image/png":
+        return len(content) >= 8 and content[:8] == b"\x89PNG\r\n\x1a\n"
+    if content_type == "image/webp":
+        return len(content) >= 12 and content[:4] == b"RIFF" and content[8:12] == b"WEBP"
+    return False
+
+
 def _to_response(item: ComplaintAttachment) -> AttachmentResponse:
     return AttachmentResponse(
         id=item.id,
@@ -109,8 +120,11 @@ async def upload_attachment(
     if not content or len(content) > _MAX_BYTES:
         raise HTTPException(status_code=422, detail="File must be non-empty and at most 5 MB")
 
-    rel_path = f"{complaint.id}/{kind}/{uuid4()}{ext}"
     content_type = file.content_type or "image/jpeg"
+    if not _matches_image_signature(content, content_type):
+        raise HTTPException(status_code=422, detail="File contents do not match declared image format")
+
+    rel_path = f"{complaint.id}/{kind}/{uuid4()}{ext}"
 
     if settings.supabase_service_role_key:
         bucket = await _upload_to_supabase_storage(rel_path, content, content_type)
@@ -157,15 +171,16 @@ async def download_attachment(
     if not attachment:
         raise HTTPException(status_code=404, detail="Attachment not found")
 
+    safe_headers = {"X-Content-Type-Options": "nosniff", "Content-Disposition": "inline"}
     if attachment.storage_bucket == "local-uploads":
         base_dir = Path(settings.upload_dir).resolve()
         file_path = (base_dir / attachment.storage_path).resolve()
         if base_dir not in file_path.parents or not file_path.is_file():
             raise HTTPException(status_code=404, detail="Stored file not found")
-        return FileResponse(path=file_path, media_type=attachment.content_type)
+        return FileResponse(path=file_path, media_type=attachment.content_type, headers=safe_headers)
 
     if not settings.supabase_service_role_key:
         raise HTTPException(status_code=500, detail="Cloud storage credentials are not configured")
 
     data = await _download_from_supabase_storage(attachment.storage_bucket, attachment.storage_path)
-    return Response(content=data, media_type=attachment.content_type)
+    return Response(content=data, media_type=attachment.content_type, headers=safe_headers)

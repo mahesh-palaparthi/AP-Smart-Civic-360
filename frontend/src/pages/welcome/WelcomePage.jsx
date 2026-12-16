@@ -17,6 +17,35 @@ export function WelcomePage() {
   const [mobileNumber, setMobileNumber] = useState("");
   const [message, setMessage] = useState("");
 
+  function resetAuthForm(nextTab = "login") {
+    setAuthTab(nextTab);
+    setIdentifier("");
+    setPassword("");
+    setFullName("");
+    setMobileNumber("");
+    setShowPwd(false);
+    setError("");
+    setMessage("");
+  }
+
+  function openRoleLogin(roleKey) {
+    setSelectedRole(roleKey);
+    resetAuthForm("login");
+    setStep("login");
+  }
+
+  function switchAuthTab(nextTab) {
+    setAuthTab(nextTab);
+    setPassword("");
+    setShowPwd(false);
+    setError("");
+    setMessage("");
+  }
+
+  function formatRoleLabel(roleKey) {
+    return roleKey.charAt(0).toUpperCase() + roleKey.slice(1);
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
@@ -67,9 +96,19 @@ export function WelcomePage() {
     citizen: {
       num: "01",
       portal: t(lang, "citizenPortal").toUpperCase(),
-      title: t(lang, "citizenLoginTitle"),
+      title:
+        authTab === "register"
+          ? t(lang, "register")
+          : authTab === "forgot"
+            ? t(lang, "forgotPassword")
+            : t(lang, "citizenLoginTitle"),
       desc: t(lang, "citizenLoginDesc"),
-      sub: t(lang, "citizenLoginSub"),
+      sub:
+        authTab === "register"
+          ? "Create a citizen account to submit and track complaints."
+          : authTab === "forgot"
+            ? "Enter your registered email address to receive a password reset link."
+            : t(lang, "citizenLoginSub"),
       idLabel: authTab === "login" ? t(lang, "identifierCitizen") : t(lang, "emailLabel"),
       idPlaceholder: authTab === "login" ? "you@example.com or +91..." : "you@example.com",
       icon: User,
@@ -119,8 +158,7 @@ export function WelcomePage() {
               style={{ borderColor: "transparent", color: "var(--emerald)" }}
               onClick={() => {
                 setStep("welcome");
-                setError("");
-                setMessage("");
+                resetAuthForm("login");
               }}
             >
               <ArrowLeft size={15} />
@@ -196,11 +234,7 @@ export function WelcomePage() {
                       key={roleKey}
                       className="card"
                       style={{ display: "flex", flexDirection: "column", gap: 10, cursor: "pointer" }}
-                      onClick={() => {
-                        setSelectedRole(roleKey);
-                        setAuthTab("login");
-                        setStep("login");
-                      }}
+                      onClick={() => openRoleLogin(roleKey)}
                     >
                       <div className="metric-icon mint" style={{ width: 42, height: 42, borderRadius: 10 }}>
                         <Icon size={21} />
@@ -379,7 +413,7 @@ export function WelcomePage() {
                   <div style={{ textAlign: "right", marginBottom: 14 }}>
                     <button
                       type="button"
-                      onClick={() => setAuthTab("forgot")}
+                      onClick={() => switchAuthTab("forgot")}
                       style={{ background: "none", border: "none", color: "var(--emerald)", fontWeight: 600, fontSize: "0.82rem", cursor: "pointer" }}
                     >
                       {t(lang, "forgotPassword")}
@@ -405,7 +439,7 @@ export function WelcomePage() {
                   style={{ width: "100%" }}
                   onClick={() => enterDemoMode(selectedRole)}
                 >
-                  {t(lang, "demoTry")} ({selectedRole})
+                  {t(lang, "demoTry")} ({formatRoleLabel(selectedRole)})
                 </button>
 
                 <div style={{ textAlign: "center", fontSize: "0.83rem", color: "var(--text-muted)" }}>
@@ -414,7 +448,7 @@ export function WelcomePage() {
                       {t(lang, "newHere")}{" "}
                       <button
                         type="button"
-                        onClick={() => setAuthTab("register")}
+                        onClick={() => switchAuthTab("register")}
                         style={{ background: "none", border: "none", color: "var(--emerald)", fontWeight: 600, cursor: "pointer" }}
                       >
                         {t(lang, "register")}
@@ -424,7 +458,7 @@ export function WelcomePage() {
                   {authTab !== "login" && (
                     <button
                       type="button"
-                      onClick={() => setAuthTab("login")}
+                      onClick={() => switchAuthTab("login")}
                       style={{ background: "none", border: "none", color: "var(--emerald)", fontWeight: 600, cursor: "pointer" }}
                     >
                       Back to {t(lang, "login")}

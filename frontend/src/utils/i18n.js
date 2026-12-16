@@ -102,6 +102,7 @@ export const TRANSLATIONS = {
     adminDashSub: "Monitor the statewide complaint system and spot cases that need attention.",
     officerQueueTitle: "Officer case queue",
     createOfficer: "Create Officer Account",
+    statusTimeline: "Status & Audit Timeline",
   },
   te: {
     appName: "AP Smart Civic 360",
@@ -206,6 +207,7 @@ export const TRANSLATIONS = {
     adminDashSub: "రాష్ట్రవ్యాప్త ఫిర్యాదుల వ్యవస్థను పర్యవేక్షించండి మరియు పెండింగ్ కేసులను సమీక్షించండి.",
     officerQueueTitle: "అధికారి కేసుల జాబితా",
     createOfficer: "కొత్త అధికారి ఖాతా",
+    statusTimeline: "స్థితి & ఆడిట్ కాలక్రమం",
   },
 };
 
