@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Bell, LogOut, MapPin, UserCog } from "lucide-react";
+import { ArrowLeft, Bell, LogOut, MapPin, UserCog } from "lucide-react";
 import { useApp } from "../context/AppContext";
-import { t } from "../utils/i18n";
+import { t, tRole } from "../utils/i18n";
 
-export function Layout({ portalLabel, navItems, activeTab, onTabChange, children }) {
+export function Layout({ portalLabel, navItems, activeTab, onTabChange, onBack, children }) {
   const { lang, setLang, mode, profile, notifications, switchDemoRole, logout, markAllRead, updateMyProfile } = useApp();
   const [showNotifs, setShowNotifs] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
@@ -42,10 +42,10 @@ export function Layout({ portalLabel, navItems, activeTab, onTabChange, children
               <button
                 key={r}
                 className={`btn ${profile?.role === r ? "btn-primary" : "btn-outline"}`}
-                style={{ padding: "4px 10px", fontSize: "0.76rem", textTransform: "capitalize" }}
+                style={{ padding: "4px 10px", fontSize: "0.76rem" }}
                 onClick={() => switchDemoRole(r)}
               >
-                {r}
+                {tRole(lang, r)}
               </button>
             ))}
           </div>
@@ -64,6 +64,18 @@ export function Layout({ portalLabel, navItems, activeTab, onTabChange, children
         </div>
 
         <div className="header-controls">
+          {onBack && (
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ padding: "6px 10px" }}
+              onClick={onBack}
+              title={t(lang, "back")}
+            >
+              <ArrowLeft size={15} />
+              <span>{t(lang, "back")}</span>
+            </button>
+          )}
           <nav className="nav-pills">
             {navItems.map((item) => (
               <button
@@ -128,11 +140,11 @@ export function Layout({ portalLabel, navItems, activeTab, onTabChange, children
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                   <strong>{t(lang, "notifications")}</strong>
                   <button className="btn btn-outline" style={{ padding: "3px 8px", fontSize: "0.74rem" }} onClick={markAllRead}>
-                    Mark read
+                    {t(lang, "markRead")}
                   </button>
                 </div>
                 {notifications.length === 0 ? (
-                  <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", margin: 0 }}>No notifications yet.</p>
+                  <p style={{ fontSize: "0.84rem", color: "var(--text-muted)", margin: 0 }}>{t(lang, "noNotifications")}</p>
                 ) : (
                   notifications.map((n) => (
                     <div key={n.id} style={{ padding: "6px 0", borderBottom: "1px solid var(--border)", fontSize: "0.82rem", opacity: n.read_status ? 0.6 : 1 }}>
@@ -170,7 +182,7 @@ export function Layout({ portalLabel, navItems, activeTab, onTabChange, children
             <h3 style={{ margin: "0 0 12px" }}>{t(lang, "profileSettings")}</h3>
             {savedMsg && <div className="alert alert-success">{savedMsg}</div>}
             <div style={{ fontSize: "0.82rem", color: "var(--text-muted)", marginBottom: 12 }}>
-              Role: <strong style={{ textTransform: "capitalize" }}>{profile?.role}</strong>
+              {t(lang, "roleLabel")}: <strong>{tRole(lang, profile?.role)}</strong>
               {profile?.employee_code ? ` · ID: ${profile.employee_code}` : ""}
             </div>
             <div className="field">
@@ -182,14 +194,14 @@ export function Layout({ portalLabel, navItems, activeTab, onTabChange, children
               <input id="prof-mobile" className="input" value={editMobile} onChange={(e) => setEditMobile(e.target.value)} placeholder="+91..." />
             </div>
             <div className="field">
-              <label htmlFor="prof-lang">Preferred Language</label>
+              <label htmlFor="prof-lang">{t(lang, "preferredLanguage")}</label>
               <select id="prof-lang" className="select" value={editLang} onChange={(e) => setEditLang(e.target.value)}>
                 <option value="en">English</option>
                 <option value="te">తెలుగు</option>
               </select>
             </div>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
-              <button type="button" className="btn btn-outline" onClick={() => setShowProfile(false)}>Close</button>
+              <button type="button" className="btn btn-outline" onClick={() => setShowProfile(false)}>{t(lang, "close")}</button>
               <button className="btn btn-primary">{t(lang, "saveProfile")}</button>
             </div>
           </form>
@@ -197,8 +209,8 @@ export function Layout({ portalLabel, navItems, activeTab, onTabChange, children
       )}
 
       <footer className="portal-footer">
-        <span>AP Smart Civic 360</span>
-        <span>Andhra Pradesh · Public grievances</span>
+        <span>{t(lang, "appName")}</span>
+        <span>{t(lang, "footerTag")}</span>
       </footer>
     </div>
   );

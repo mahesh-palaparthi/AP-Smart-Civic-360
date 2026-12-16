@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Briefcase, Eye, EyeOff, MapPin, Shield, User } from "lucide-react";
 import { useApp } from "../../context/AppContext";
 import { api } from "../../services/api";
 import { supabase } from "../../services/supabase";
-import { t } from "../../utils/i18n";
+import { t, tRole } from "../../utils/i18n";
 
 export function WelcomePage() {
   const { lang, setLang, enterDemoMode, loadLiveSession, loading, error, setError } = useApp();
@@ -32,7 +32,23 @@ export function WelcomePage() {
     setSelectedRole(roleKey);
     resetAuthForm("login");
     setStep("login");
+    window.history.pushState({ authStep: "login", role: roleKey }, "");
   }
+
+  function backToWelcome() {
+    setStep("welcome");
+    resetAuthForm("login");
+  }
+
+  useEffect(() => {
+    function onPopState() {
+      if (step === "login") {
+        backToWelcome();
+      }
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [step]);
 
   function switchAuthTab(nextTab) {
     setAuthTab(nextTab);
@@ -43,7 +59,7 @@ export function WelcomePage() {
   }
 
   function formatRoleLabel(roleKey) {
-    return roleKey.charAt(0).toUpperCase() + roleKey.slice(1);
+    return tRole(lang, roleKey);
   }
 
   async function handleSubmit(e) {
@@ -64,21 +80,25 @@ export function WelcomePage() {
               access_token: tokens.access_token,
               refresh_token: tokens.refresh_token,
             });
-            await loadLiveSession(tokens.access_token);
+            await loadLiveSession(tokens.access_token, null, selectedRole);
             return;
           }
         }
         const { data, error: authErr } = await supabase.auth.signInWithPassword({ email: identifier, password });
         if (authErr) throw authErr;
-        await loadLiveSession(data.session.access_token);
+        await loadLiveSession(data.session.access_token, null, selectedRole);
       } else if (authTab === "register") {
         const { data, error: signErr } = await supabase.auth.signUp({ email: identifier, password });
         if (signErr) throw signErr;
         if (data.session?.access_token) {
-          await loadLiveSession(data.session.access_token, {
-            fullName: fullName || "Citizen User",
-            mobileNumber: mobileNumber || null,
-          });
+          await loadLiveSession(
+            data.session.access_token,
+            {
+              fullName: fullName || "Citizen User",
+              mobileNumber: mobileNumber || null,
+            },
+            "citizen"
+          );
         } else {
           setMessage("Registration initiated. Check your email to confirm, then sign in.");
         }
@@ -105,9 +125,9 @@ export function WelcomePage() {
       desc: t(lang, "citizenLoginDesc"),
       sub:
         authTab === "register"
-          ? "Create a citizen account to submit and track complaints."
+          ? t(lang, "registerSub")
           : authTab === "forgot"
-            ? "Enter your registered email address to receive a password reset link."
+            ? t(lang, "forgotSub")
             : t(lang, "citizenLoginSub"),
       idLabel: authTab === "login" ? t(lang, "identifierCitizen") : t(lang, "emailLabel"),
       idPlaceholder: authTab === "login" ? "you@example.com or +91..." : "you@example.com",
@@ -147,7 +167,7 @@ export function WelcomePage() {
           </div>
           <div>
             <h1 className="brand-title">{t(lang, "appName")}</h1>
-            <div className="brand-sub">ANDHRA PRADESH / PUBLIC GRIEVANCES</div>
+            <div className="brand-sub">{t(lang, "apPublicGrievances")}</div>
           </div>
         </div>
 
@@ -156,10 +176,7 @@ export function WelcomePage() {
             <button
               className="btn btn-outline"
               style={{ borderColor: "transparent", color: "var(--emerald)" }}
-              onClick={() => {
-                setStep("welcome");
-                resetAuthForm("login");
-              }}
+              onClick={backToWelcome}
             >
               <ArrowLeft size={15} />
               <span>{t(lang, "backToRoles")}</span>
@@ -181,7 +198,7 @@ export function WelcomePage() {
           <>
             <section className="welcome-hero">
               <div style={{ padding: "36px 40px", display: "flex", flexDirection: "column", justifyContent: "center", gap: 14 }}>
-                <div className="hero-eyebrow">ANDHRA PRADESH / CIVIC SERVICES</div>
+                <div className="hero-eyebrow">{t(lang, "apCivicServices")}</div>
                 <h2 className="hero-title" style={{ fontSize: "2.85rem", lineHeight: 1.08 }}>
                   {t(lang, "tagline")}
                 </h2>
@@ -192,7 +209,7 @@ export function WelcomePage() {
               <div style={{ position: "relative", minHeight: 280 }}>
                 <img
                   src="/vijayawada-hero.png"
-                  alt="Vijayawada, Andhra Pradesh riverfront"
+                  alt={t(lang, "vijayawadaLabel")}
                   style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                 />
                 <div
@@ -212,7 +229,7 @@ export function WelcomePage() {
                   }}
                 >
                   <MapPin size={13} />
-                  <span>Vijayawada, Andhra Pradesh</span>
+                  <span>{t(lang, "vijayawadaLabel")}</span>
                 </div>
               </div>
             </section>
@@ -256,7 +273,7 @@ export function WelcomePage() {
                             enterDemoMode(roleKey);
                           }}
                         >
-                          Demo
+                          {t(lang, "demoShort")}
                         </button>
                       </div>
                     </div>
@@ -316,8 +333,19 @@ export function WelcomePage() {
             </div>
 
             <div style={{ padding: "36px 40px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-              <div style={{ fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.09em", color: "var(--emerald)", marginBottom: 4 }}>
-                {t(lang, "accountAccess")}
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6, gap: 8 }}>
+                <div style={{ fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.09em", color: "var(--emerald)" }}>
+                  {t(lang, "accountAccess")}
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-outline"
+                  style={{ padding: "4px 10px", fontSize: "0.78rem" }}
+                  onClick={backToWelcome}
+                >
+                  <ArrowLeft size={13} />
+                  <span>{t(lang, "back")}</span>
+                </button>
               </div>
               <h2 style={{ margin: "0 0 4px", fontSize: "1.75rem", color: "var(--text)" }}>{activeMeta.title}</h2>
               <p style={{ margin: "0 0 18px", fontSize: "0.86rem", color: "var(--text-muted)" }}>{activeMeta.sub}</p>
@@ -385,7 +413,7 @@ export function WelcomePage() {
                         minLength={6}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        placeholder="Enter your password"
+                        placeholder={t(lang, "enterPasswordPlaceholder")}
                         style={{ paddingRight: 38 }}
                       />
                       <button
@@ -423,11 +451,11 @@ export function WelcomePage() {
 
                 <button className="btn btn-primary" style={{ width: "100%", padding: "11px 16px" }} disabled={loading}>
                   {loading
-                    ? "Signing in..."
+                    ? t(lang, "signingIn")
                     : authTab === "register"
                       ? t(lang, "register")
                       : authTab === "forgot"
-                        ? "Send Reset Email"
+                        ? t(lang, "sendResetEmail")
                         : `${t(lang, "login")} →`}
                 </button>
               </form>
@@ -461,7 +489,7 @@ export function WelcomePage() {
                       onClick={() => switchAuthTab("login")}
                       style={{ background: "none", border: "none", color: "var(--emerald)", fontWeight: 600, cursor: "pointer" }}
                     >
-                      Back to {t(lang, "login")}
+                      {t(lang, "backToLogin")}
                     </button>
                   )}
                 </div>
@@ -472,9 +500,9 @@ export function WelcomePage() {
       </main>
 
       <footer className="portal-footer">
-        <span>AP Smart Civic 360 · Andhra Pradesh</span>
+        <span>{t(lang, "appName")} · {t(lang, "footerTag")}</span>
         <span style={{ color: "var(--emerald)", fontWeight: 700, letterSpacing: "0.08em", fontSize: "0.7rem" }}>
-          PUBLIC GRIEVANCE PORTAL
+          {t(lang, "footerPortalBadge")}
         </span>
       </footer>
     </div>

@@ -100,7 +100,7 @@ export function AppProvider({ children }) {
     });
   }, []);
 
-  async function loadLiveSession(accessToken, bootstrapData = null) {
+  async function loadLiveSession(accessToken, bootstrapData = null, expectedRole = null) {
     setLoading(true);
     setError("");
     try {
@@ -114,9 +114,20 @@ export function AppProvider({ children }) {
       } else {
         me = await api.getMe(accessToken);
       }
+      if (expectedRole && me.role !== expectedRole) {
+        if (supabase) await supabase.auth.signOut();
+        setToken(null);
+        setProfile(null);
+        setMode(null);
+        const roleLabel = me.role.charAt(0).toUpperCase() + me.role.slice(1);
+        throw new Error(
+          lang === "te"
+            ? `ఈ ఖాతా ${roleLabel} పోర్టల్‌కు చెందినది. దయచేసి వెనుకకు వెళ్లి సరైన పోర్టల్ ఎంచుకోండి.`
+            : `This account belongs to ${roleLabel} Portal. Please go Back and sign in through ${roleLabel} Login.`
+        );
+      }
       setToken(accessToken);
       setProfile(me);
-      setLang(me.preferred_language || "en");
       setMode("live");
       await refreshLiveData(accessToken, me.role);
     } catch (err) {
@@ -474,8 +485,8 @@ export function AppProvider({ children }) {
     }
     setUsers((prev) => [
       {
-        id: `user-off-${Date.now()}`,
-        role: "officer",
+        id: `user-staff-${Date.now()}`,
+        role: payload.role || "officer",
         active: true,
         preferred_language: "en",
         ...payload,

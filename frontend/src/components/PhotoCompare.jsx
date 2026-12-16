@@ -55,7 +55,7 @@ export function PhotoCompare({ complaint }) {
           <h4 style={{ margin: "0 0 8px", color: "var(--navy)" }}>{t(lang, "beforePhoto")}</h4>
           {beforePhotos.length === 0 ? (
             <div style={{ color: "var(--text-muted)", fontSize: "0.86rem", padding: "24px 0", textAlign: "center" }}>
-              <ImageOff size={22} /><br />No before photo uploaded.
+              <ImageOff size={22} /><br />{t(lang, "noBeforePhoto")}
             </div>
           ) : (
             beforePhotos.map((p) => (
@@ -63,12 +63,12 @@ export function PhotoCompare({ complaint }) {
                 {getSrc(p) && (
                   <img
                     src={getSrc(p)}
-                    alt="Before resolution"
+                    alt={t(lang, "beforePhoto")}
                     style={{ width: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 8, border: "1px solid var(--border)" }}
                   />
                 )}
                 <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: 4 }}>
-                  Uploaded: {new Date(p.created_at).toLocaleString()}
+                  {t(lang, "uploadedLabel")} {new Date(p.created_at).toLocaleString()}
                 </div>
               </div>
             ))
@@ -88,12 +88,12 @@ export function PhotoCompare({ complaint }) {
                 {getSrc(p) && (
                   <img
                     src={getSrc(p)}
-                    alt="After resolution"
+                    alt={t(lang, "afterPhoto")}
                     style={{ width: "100%", maxHeight: 220, objectFit: "cover", borderRadius: 8, border: "1px solid var(--border)" }}
                   />
                 )}
                 <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginTop: 4 }}>
-                  Uploaded: {new Date(p.created_at).toLocaleString()}
+                  {t(lang, "uploadedLabel")} {new Date(p.created_at).toLocaleString()}
                 </div>
               </div>
             ))

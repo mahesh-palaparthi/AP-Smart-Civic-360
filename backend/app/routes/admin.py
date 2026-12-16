@@ -1,9 +1,11 @@
 from uuid import UUID, uuid4
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.config import settings
 from app.database import get_db
 from app.models import Complaint, ComplaintStatus, Department, District, Role, UserProfile, utc_now
 from app.schemas import AdminUserUpdate, OfficerCreate, UserProfileResponse
@@ -49,24 +51,71 @@ async def create_officer(
     db: AsyncSession = Depends(get_db),
     _: UserProfile = Depends(require_roles(Role.administrator)),
 ):
+    if payload.role == Role.citizen:
+        raise HTTPException(status_code=422, detail="Use citizen registration for citizen accounts")
+    if payload.role == Role.officer and not payload.department_id:
+        raise HTTPException(status_code=422, detail="Department is required for officer accounts")
+
     existing = (
         await db.execute(select(UserProfile).where(UserProfile.employee_code == payload.employee_code))
     ).scalar_one_or_none()
     if existing:
         raise HTTPException(status_code=409, detail="Employee code already exists")
 
-    dept = (await db.execute(select(Department).where(Department.id == payload.department_id))).scalar_one_or_none()
-    if not dept:
-        raise HTTPException(status_code=404, detail="Department not found")
+    if payload.email:
+        existing_email = (
+            await db.execute(select(UserProfile).where(UserProfile.email == payload.email))
+        ).scalar_one_or_none()
+        if existing_email:
+            raise HTTPException(
+                status_code=409,
+                detail="Email already belongs to another user. Each officer/administrator must have a unique 1-to-1 account.",
+            )
+
+    if payload.department_id:
+        dept = (await db.execute(select(Department).where(Department.id == payload.department_id))).scalar_one_or_none()
+        if not dept:
+            raise HTTPException(status_code=404, detail="Department not found")
+
+    auth_uid = payload.auth_user_id
+    if payload.password:
+        if not payload.email:
+            raise HTTPException(status_code=422, detail="Email is required when setting a login password")
+        if settings.supabase_service_role_key and settings.supabase_url:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                resp = await client.post(
+                    f"{settings.supabase_url}/auth/v1/admin/users",
+                    headers={
+                        "Authorization": f"Bearer {settings.supabase_service_role_key}",
+                        "apikey": settings.supabase_service_role_key,
+                        "Content-Type": "application/json",
+                    },
+                    json={"email": payload.email, "password": payload.password, "email_confirm": True},
+                )
+            if resp.status_code in {409, 422}:
+                raise HTTPException(
+                    status_code=409,
+                    detail="An authentication account with this email already exists. Accounts cannot be merged.",
+                )
+            if resp.status_code not in {200, 201}:
+                raise HTTPException(status_code=502, detail="Failed to provision login credentials")
+            auth_uid = UUID(resp.json()["id"])
+
+    resolved_auth_uid = auth_uid or uuid4()
+    duplicate_auth = (
+        await db.execute(select(UserProfile).where(UserProfile.auth_user_id == resolved_auth_uid))
+    ).scalar_one_or_none()
+    if duplicate_auth:
+        raise HTTPException(status_code=409, detail="Auth user is already linked to another profile")
 
     officer = UserProfile(
-        auth_user_id=payload.auth_user_id or uuid4(),
+        auth_user_id=resolved_auth_uid,
         full_name=payload.full_name,
         email=payload.email,
         mobile_number=payload.mobile_number,
         employee_code=payload.employee_code,
-        role=Role.officer,
-        department_id=payload.department_id,
+        role=payload.role,
+        department_id=payload.department_id if payload.role == Role.officer else None,
         district_id=payload.district_id,
         preferred_language="en",
         active=True,

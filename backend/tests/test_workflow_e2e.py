@@ -48,7 +48,7 @@ class _WorkflowSession:
             return _ScalarResult([self._seq])
         if "FROM user_profiles" in sql:
             where_part = sql.split("WHERE", 1)[1] if "WHERE" in sql else ""
-            if "employee_code" in where_part:
+            if any(col in where_part for col in ("employee_code", "email", "auth_user_id")):
                 return _ScalarResult([])
             return _ScalarResult([self.officer])
         if "FROM departments" in sql:

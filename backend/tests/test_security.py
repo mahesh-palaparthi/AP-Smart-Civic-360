@@ -166,3 +166,49 @@ def test_citizen_cannot_upload_after_photo_or_submit_resolution():
         assert res_resolve.status_code == 403
     finally:
         app.dependency_overrides.clear()
+
+
+def test_admin_create_staff_prevents_citizen_role_and_email_merge():
+    admin = _profile(Role.administrator)
+    existing_officer = _profile(Role.officer)
+    existing_officer.email = "officer.roads@apcivic360.local"
+
+    class _DupEmailDb:
+        async def execute(self, stmt, *_args, **_kwargs):
+            sql = str(stmt)
+            where_part = sql.split("WHERE", 1)[1] if "WHERE" in sql else ""
+            if "employee_code" in where_part:
+                return _FakeScalarResult(None)
+            return _FakeScalarResult(existing_officer)
+
+    app.dependency_overrides[get_current_profile] = lambda: admin
+    try:
+        client = TestClient(app)
+        res_citizen = client.post(
+            "/admin/officers",
+            json={
+                "full_name": "Bad Role",
+                "employee_code": "CIT-001",
+                "role": "citizen",
+                "email": "cit@example.com",
+            },
+        )
+        assert res_citizen.status_code == 422
+
+        async def _db():
+            yield _DupEmailDb()
+
+        app.dependency_overrides[get_db] = _db
+        res_dup = client.post(
+            "/admin/officers",
+            json={
+                "full_name": "Merged Account Attempt",
+                "employee_code": "OFF-NEW-99",
+                "role": "officer",
+                "email": "officer.roads@apcivic360.local",
+                "department_id": str(uuid.uuid4()),
+            },
+        )
+        assert res_dup.status_code == 409
+    finally:
+        app.dependency_overrides.clear()

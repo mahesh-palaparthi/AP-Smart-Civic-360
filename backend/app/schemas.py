@@ -147,8 +147,15 @@ class OfficerCreate(BaseModel):
     email: str | None = Field(default=None, max_length=320)
     mobile_number: str | None = Field(default=None, max_length=20)
     employee_code: str = Field(min_length=2, max_length=50)
-    department_id: UUID
+    role: Role = Role.officer
+    department_id: UUID | None = None
     district_id: UUID | None = None
+    password: str | None = Field(default=None, min_length=6, max_length=200)
+
+    @field_validator("full_name", "email", "mobile_number", "employee_code", mode="before")
+    @classmethod
+    def strip_staff_fields(cls, v):
+        return v.strip() if isinstance(v, str) else v
 
 
 class AdminUserUpdate(BaseModel):

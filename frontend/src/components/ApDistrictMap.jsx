@@ -1,8 +1,11 @@
 import { useState } from "react";
+import { useApp } from "../context/AppContext";
 import { AP_DISTRICT_GRID } from "../utils/apDistricts";
+import { t, tPriority } from "../utils/i18n";
 import { StatusBadge } from "./StatusBadge";
 
 export function ApDistrictMap({ districts, complaints }) {
+  const { lang } = useApp();
   const [selectedName, setSelectedName] = useState("NTR");
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
@@ -36,22 +39,22 @@ export function ApDistrictMap({ districts, complaints }) {
       <div className="card">
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, flexWrap: "wrap", gap: 8 }}>
           <div>
-            <h3 style={{ margin: 0, color: "var(--navy)" }}>Andhra Pradesh — 26 Districts</h3>
-            <span className="badge badge-sample" style={{ marginTop: 4 }}>Clearly Labelled Sample & Live Data</span>
+            <h3 style={{ margin: 0, color: "var(--navy)" }}>{t(lang, "districtGridTitle")}</h3>
+            <span className="badge badge-sample" style={{ marginTop: 4 }}>{t(lang, "districtGridSub")}</span>
           </div>
           <div style={{ display: "flex", gap: 6 }}>
             <select id="map-status-filter" name="mapStatusFilter" aria-label="Filter map by status" className="select" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-              <option value="all">All Statuses</option>
-              <option value="pending">Pending</option>
-              <option value="in_progress">In Progress</option>
-              <option value="resolved">Closed / Resolved</option>
+              <option value="all">{t(lang, "allStatuses")}</option>
+              <option value="pending">{t(lang, "pendingComplaints")}</option>
+              <option value="in_progress">{t(lang, "inProgressComplaints")}</option>
+              <option value="resolved">{t(lang, "resolvedComplaints")}</option>
             </select>
             <select id="map-priority-filter" name="mapPriorityFilter" aria-label="Filter map by priority" className="select" value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)}>
-              <option value="all">All Priorities</option>
-              <option value="Critical">Critical</option>
-              <option value="High">High</option>
-              <option value="Medium">Medium</option>
-              <option value="Low">Low</option>
+              <option value="all">{t(lang, "allPriorities")}</option>
+              <option value="Critical">{tPriority(lang, "Critical")}</option>
+              <option value="High">{tPriority(lang, "High")}</option>
+              <option value="Medium">{tPriority(lang, "Medium")}</option>
+              <option value="Low">{tPriority(lang, "Low")}</option>
             </select>
           </div>
         </div>
@@ -101,15 +104,15 @@ export function ApDistrictMap({ districts, complaints }) {
       </div>
 
       <div className="card">
-        <h3 style={{ margin: "0 0 6px", color: "var(--navy)" }}>{selectedName} District</h3>
+        <h3 style={{ margin: "0 0 6px", color: "var(--navy)" }}>{selectedName} {t(lang, "districtSuffix")}</h3>
         <p style={{ margin: "0 0 12px", fontSize: "0.84rem", color: "var(--text-muted)" }}>
-          Total: <strong>{selectedStats.total}</strong> • Active: <strong>{selectedStats.active}</strong> • Closed:{" "}
+          {t(lang, "totalComplaints")}: <strong>{selectedStats.total}</strong> • {t(lang, "activeLabel")}: <strong>{selectedStats.active}</strong> • {t(lang, "closedLabel")}:{" "}
           <strong>{selectedStats.closed}</strong>
         </p>
 
         {selectedStats.items.length === 0 ? (
           <p style={{ color: "var(--text-muted)", fontSize: "0.88rem" }}>
-            No complaints match the current filter in {selectedName}.
+            {t(lang, "noDistrictMatch")} {selectedName}.
           </p>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -121,8 +124,8 @@ export function ApDistrictMap({ districts, complaints }) {
                 </div>
                 <div style={{ fontSize: "0.88rem", marginTop: 4 }}>{c.title}</div>
                 <div style={{ fontSize: "0.78rem", color: "var(--text-muted)", marginTop: 2 }}>
-                  {districtById[c.district_id]?.name || selectedName} • Priority: {c.approved_priority || c.ai_priority || "Unassigned"}
-                  {c.is_sample && " • Sample Data"}
+                  {districtById[c.district_id]?.name || selectedName}{c.location ? ` · ${c.location}` : ""} • {t(lang, "priority")}: {tPriority(lang, c.approved_priority || c.ai_priority || "Unassigned")}
+                  {c.is_sample && ` • ${t(lang, "sampleDataTag")}`}
                 </div>
               </div>
             ))}
