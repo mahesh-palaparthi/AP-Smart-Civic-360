@@ -1,7 +1,8 @@
 from pathlib import Path
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+import httpx
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,6 +36,35 @@ def _to_response(item: ComplaintAttachment) -> AttachmentResponse:
         created_at=item.created_at,
         download_url=f"/complaints/{item.complaint_id}/attachments/{item.id}/file",
     )
+
+
+async def _upload_to_supabase_storage(object_path: str, content: bytes, content_type: str) -> str:
+    bucket = settings.supabase_storage_bucket
+    url = f"{settings.supabase_url}/storage/v1/object/{bucket}/{object_path}"
+    headers = {
+        "Authorization": f"Bearer {settings.supabase_service_role_key}",
+        "apikey": settings.supabase_service_role_key,
+        "Content-Type": content_type,
+        "x-upsert": "true",
+    }
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        resp = await client.post(url, headers=headers, content=content)
+    if resp.status_code not in {200, 201}:
+        raise HTTPException(status_code=502, detail="Failed to upload attachment to cloud storage")
+    return bucket
+
+
+async def _download_from_supabase_storage(bucket: str, object_path: str) -> bytes:
+    url = f"{settings.supabase_url}/storage/v1/object/authenticated/{bucket}/{object_path}"
+    headers = {
+        "Authorization": f"Bearer {settings.supabase_service_role_key}",
+        "apikey": settings.supabase_service_role_key,
+    }
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        resp = await client.get(url, headers=headers)
+    if resp.status_code != 200:
+        raise HTTPException(status_code=404, detail="Stored file not found in cloud storage")
+    return resp.content
 
 
 @router.get("", response_model=list[AttachmentResponse])
@@ -79,22 +109,27 @@ async def upload_attachment(
     if not content or len(content) > _MAX_BYTES:
         raise HTTPException(status_code=422, detail="File must be non-empty and at most 5 MB")
 
-    base_dir = Path(settings.upload_dir).resolve()
-    rel_path = Path(str(complaint.id)) / kind / f"{uuid4()}{ext}"
-    dest = (base_dir / rel_path).resolve()
-    if base_dir not in dest.parents:
-        raise HTTPException(status_code=400, detail="Invalid storage path")
+    rel_path = f"{complaint.id}/{kind}/{uuid4()}{ext}"
+    content_type = file.content_type or "image/jpeg"
 
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    dest.write_bytes(content)
+    if settings.supabase_service_role_key:
+        bucket = await _upload_to_supabase_storage(rel_path, content, content_type)
+    else:
+        base_dir = Path(settings.upload_dir).resolve()
+        dest = (base_dir / rel_path).resolve()
+        if base_dir not in dest.parents:
+            raise HTTPException(status_code=400, detail="Invalid storage path")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(content)
+        bucket = "local-uploads"
 
     attachment = ComplaintAttachment(
         complaint_id=complaint.id,
         uploader_id=profile.id,
         kind=kind,
-        storage_bucket="local-uploads",
-        storage_path=rel_path.as_posix(),
-        content_type=file.content_type or "image/jpeg",
+        storage_bucket=bucket,
+        storage_path=rel_path,
+        content_type=content_type,
         size_bytes=len(content),
     )
     db.add(attachment)
@@ -122,9 +157,15 @@ async def download_attachment(
     if not attachment:
         raise HTTPException(status_code=404, detail="Attachment not found")
 
-    base_dir = Path(settings.upload_dir).resolve()
-    file_path = (base_dir / attachment.storage_path).resolve()
-    if base_dir not in file_path.parents or not file_path.is_file():
-        raise HTTPException(status_code=404, detail="Stored file not found")
+    if attachment.storage_bucket == "local-uploads":
+        base_dir = Path(settings.upload_dir).resolve()
+        file_path = (base_dir / attachment.storage_path).resolve()
+        if base_dir not in file_path.parents or not file_path.is_file():
+            raise HTTPException(status_code=404, detail="Stored file not found")
+        return FileResponse(path=file_path, media_type=attachment.content_type)
 
-    return FileResponse(path=file_path, media_type=attachment.content_type)
+    if not settings.supabase_service_role_key:
+        raise HTTPException(status_code=500, detail="Cloud storage credentials are not configured")
+
+    data = await _download_from_supabase_storage(attachment.storage_bucket, attachment.storage_path)
+    return Response(content=data, media_type=attachment.content_type)
