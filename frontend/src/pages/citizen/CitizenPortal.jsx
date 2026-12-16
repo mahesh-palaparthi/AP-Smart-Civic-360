@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Activity, ArrowRight, CheckCircle2, Clock, FileText, MapPin, Mic, MicOff, Pencil, Plus, Upload } from "lucide-react";
 import { ComplaintTimeline } from "../../components/ComplaintTimeline";
 import { Layout } from "../../components/Layout";
@@ -37,6 +37,18 @@ export function CitizenPortal() {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState("");
   const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (categories.length && !categories.some((c) => c.id === categoryId)) {
+      setCategoryId(categories[0].id);
+    }
+  }, [categories, categoryId]);
+
+  useEffect(() => {
+    if (districts.length && !districts.some((d) => d.id === districtId)) {
+      setDistrictId(districts[0].id);
+    }
+  }, [districts, districtId]);
 
   // Feedback state
   const [fbRemarks, setFbRemarks] = useState("");

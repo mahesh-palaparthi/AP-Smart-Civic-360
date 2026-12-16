@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, CheckCircle2, Clock, FileText, MapPin, Sparkles, UserPlus } from "lucide-react";
 import { ApDistrictMap } from "../../components/ApDistrictMap";
 import { ComplaintTimeline } from "../../components/ComplaintTimeline";
@@ -54,6 +54,18 @@ export function AdminPortal() {
   const [offMobile, setOffMobile] = useState("");
   const [offDept, setOffDept] = useState(departments[0]?.id || "");
   const [offDist, setOffDist] = useState(districts[0]?.id || "");
+
+  useEffect(() => {
+    if (departments.length && !departments.some((d) => d.id === offDept)) {
+      setOffDept(departments[0].id);
+    }
+  }, [departments, offDept]);
+
+  useEffect(() => {
+    if (districts.length && !districts.some((d) => d.id === offDist)) {
+      setOffDist(districts[0].id);
+    }
+  }, [districts, offDist]);
 
   const [notice, setNotice] = useState("");
   const [err, setErr] = useState("");
