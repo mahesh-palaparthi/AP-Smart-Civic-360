@@ -15,7 +15,18 @@ async function request(path, { method = "GET", token, body, isForm = false } = {
     let detail = `Request failed (${res.status})`;
     try {
       const err = await res.json();
-      detail = err.detail || detail;
+      if (typeof err.detail === "string") {
+        detail = err.detail;
+      } else if (Array.isArray(err.detail)) {
+        detail = err.detail
+          .map((item) => {
+            const field = Array.isArray(item.loc) ? item.loc.filter((p) => p !== "body").join(".") : "";
+            return field ? `${field}: ${item.msg}` : item.msg || JSON.stringify(item);
+          })
+          .join("; ");
+      } else if (err.detail) {
+        detail = JSON.stringify(err.detail);
+      }
     } catch {
       // keep fallback detail
     }

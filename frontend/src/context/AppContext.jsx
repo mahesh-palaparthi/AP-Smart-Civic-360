@@ -76,9 +76,9 @@ export function AppProvider({ children }) {
   const [mode, setMode] = useState(null); // "live" | "demo" | null
   const [token, setToken] = useState(null);
   const [profile, setProfile] = useState(null);
-  const [districts, setDistricts] = useState(DEMO_DISTRICTS);
-  const [departments, setDepartments] = useState(DEMO_DEPARTMENTS);
-  const [categories, setCategories] = useState(DEMO_CATEGORIES);
+  const [districts, setDistricts] = useState([]);
+  const [departments, setDepartments] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [slaRules, setSlaRules] = useState(DEFAULT_SLA_RULES);
   const [complaints, setComplaints] = useState([]);
   const [users, setUsers] = useState(DEMO_USERS);
@@ -185,6 +185,10 @@ export function AppProvider({ children }) {
     setMode(null);
     setToken(null);
     setProfile(null);
+    setDistricts([]);
+    setDepartments([]);
+    setCategories([]);
+    setComplaints([]);
     setSummaryReport(null);
     setError("");
   }
