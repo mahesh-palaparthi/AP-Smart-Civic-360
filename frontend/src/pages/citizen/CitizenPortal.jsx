@@ -39,14 +39,20 @@ export function CitizenPortal() {
   const [err, setErr] = useState("");
 
   useEffect(() => {
-    if (categories.length && !categories.some((c) => c.id === categoryId)) {
+    if (!categories.length) return;
+    if (!categoryId) {
       setCategoryId(categories[0].id);
+    } else if (!categories.some((c) => c.id === categoryId)) {
+      setCategoryId("");
     }
   }, [categories, categoryId]);
 
   useEffect(() => {
-    if (districts.length && !districts.some((d) => d.id === districtId)) {
+    if (!districts.length) return;
+    if (!districtId) {
       setDistrictId(districts[0].id);
+    } else if (!districts.some((d) => d.id === districtId)) {
+      setDistrictId("");
     }
   }, [districts, districtId]);
 
@@ -285,7 +291,8 @@ export function CitizenPortal() {
                 </div>
                 <div className="field">
                   <label htmlFor="cmp-cat">{t(lang, "category")} *</label>
-                  <select id="cmp-cat" className="select" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                  <select id="cmp-cat" className="select" required value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                    <option value="" disabled>Select category...</option>
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>{lang === "te" && c.name_te ? `${c.name_te} (${c.name})` : c.name}</option>
                     ))}
@@ -295,7 +302,8 @@ export function CitizenPortal() {
 
               <div className="field">
                 <label htmlFor="cmp-dist">{t(lang, "district")} *</label>
-                <select id="cmp-dist" className="select" value={districtId} onChange={(e) => setDistrictId(e.target.value)}>
+                <select id="cmp-dist" className="select" required value={districtId} onChange={(e) => setDistrictId(e.target.value)}>
+                  <option value="" disabled>Select district...</option>
                   {districts.map((d) => (
                     <option key={d.id} value={d.id}>{d.name}</option>
                   ))}

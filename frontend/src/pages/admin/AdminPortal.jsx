@@ -56,14 +56,20 @@ export function AdminPortal() {
   const [offDist, setOffDist] = useState(districts[0]?.id || "");
 
   useEffect(() => {
-    if (departments.length && !departments.some((d) => d.id === offDept)) {
+    if (!departments.length) return;
+    if (!offDept) {
       setOffDept(departments[0].id);
+    } else if (!departments.some((d) => d.id === offDept)) {
+      setOffDept("");
     }
   }, [departments, offDept]);
 
   useEffect(() => {
-    if (districts.length && !districts.some((d) => d.id === offDist)) {
+    if (!districts.length) return;
+    if (!offDist) {
       setOffDist(districts[0].id);
+    } else if (!districts.some((d) => d.id === offDist)) {
+      setOffDist("");
     }
   }, [districts, offDist]);
 
@@ -596,14 +602,16 @@ export function AdminPortal() {
               </div>
               <div className="grid-2">
                 <div className="field">
-                  <label htmlFor="off-dept">Department</label>
-                  <select id="off-dept" className="select" value={offDept} onChange={(e) => setOffDept(e.target.value)}>
+                  <label htmlFor="off-dept">Department *</label>
+                  <select id="off-dept" className="select" required value={offDept} onChange={(e) => setOffDept(e.target.value)}>
+                    <option value="" disabled>Select department...</option>
                     {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                 </div>
                 <div className="field">
                   <label htmlFor="off-dist">District</label>
                   <select id="off-dist" className="select" value={offDist} onChange={(e) => setOffDist(e.target.value)}>
+                    <option value="">Select district...</option>
                     {districts.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
                   </select>
                 </div>
